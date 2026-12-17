@@ -1,23 +1,24 @@
 // Enums for strong typing
 export enum RaceType {
-  HUMAN = "Human",
-  ELF = "Elf",
-  DWARF = "Dwarf",
-  ORC = "Orc",
+	HUMAN = "Human",
+	ELF = "Elf",
+	DWARF = "Dwarf",
+	ORC = "Orc",
+	GOBLIN = "Goblin",
 }
 
 export enum ClassType {
-  WARRIOR = "Warrior",
-  MAGE = "Mage",
-  ROGUE = "Rogue",
-  BOUNTY_HUNTER = "Bounty Hunter",
-  IMPERIAL_AGENT = "Imperial Agent",
-  SITH_INQUISITOR = "Sith Inquisitor",
-  SITH_WARRIOR = "Sith Warrior",
-  TROOPER = "Trooper",
-  SMUGGLER = "Smuggler",
-  JEDI_CONSULAR = "Jedi Consular",
-  JEDI_KNIGHT = "Jedi Knight",
+	WARRIOR = "Warrior",
+	MAGE = "Mage",
+	ROGUE = "Rogue",
+	BOUNTY_HUNTER = "Bounty Hunter",
+	IMPERIAL_AGENT = "Imperial Agent",
+	SITH_INQUISITOR = "Sith Inquisitor",
+	SITH_WARRIOR = "Sith Warrior",
+	TROOPER = "Trooper",
+	SMUGGLER = "Smuggler",
+	JEDI_CONSULAR = "Jedi Consular",
+	JEDI_KNIGHT = "Jedi Knight",
 }
 
 export enum AdvancedClassType {
@@ -28,17 +29,17 @@ export enum AdvancedClassType {
 }
 
 export enum StatType {
-  HP = "HP",
-  MP = "MP",
-  STR = "Strength",
-  DEX = "Dexterity",
-  INT = "Intelligence",
-  VIT = "Vitality",
-  ATK = "ATK",
-  DEF = "DEF",
-  EVA = "EVA",
-  CRIT_CHANCE = "CRIT_CHANCE",
-  CRIT_DAMAGE = "CRIT_DAMAGE",
+	HP = "HP",
+	MP = "MP",
+	STR = "Strength",
+	DEX = "Dexterity",
+	INT = "Intelligence",
+	VIT = "Vitality",
+	ATK = "ATK",
+	DEF = "DEF",
+	EVA = "EVA",
+	CRIT_CHANCE = "CRIT_CHANCE",
+	CRIT_DAMAGE = "CRIT_DAMAGE",
 }
 
 // ---------- MODIFIERS ----------
