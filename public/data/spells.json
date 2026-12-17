@@ -1,0 +1,10 @@
+[
+  {
+    "id": "fireball",
+    "manaCost": 5,
+    "range": 5,
+    "radius": 1,
+    "target": "enemy",
+    "effect": { "type": "damage", "amount": 15 }
+  }
+]
