@@ -44,44 +44,52 @@ export class Tilemap {
 	static async load(url: string) {
 		const absolute = new URL(url, document.baseURI);
 		const response = await fetch(absolute);
+
 		if (!response.ok) throw Error(`Map load failed: ${response.status}`);
+
 		const data: MapData = await response.json();
+
 		if (
-		data.orientation !== "orthogonal" ||
-		data.infinite ||
-		data.tilesets.some((t) => !t.image || !t.columns) ||
-		data.layers.some(
-			(l) =>
-			l.type === "group" ||
-			(l.type === "tilelayer" &&
-				(!Array.isArray(l.data) ||
-				l.data.length !== data.width * data.height)),
-		)
-		)
-		throw Error("Unsupported Tiled format");
-		for (const l of data.layers)
-		if (l.data?.some((g) => g > 0x0fffffff))
-			throw Error("Flipped tiles not supported");
+			data.orientation !== "orthogonal" ||
+			data.infinite ||
+			data.tilesets.some((t) => !t.image || !t.columns) ||
+			data.layers.some(
+				(l) =>
+				l.type === "group" ||
+				(l.type === "tilelayer" &&
+					(!Array.isArray(l.data) ||
+					l.data.length !== data.width * data.height)),
+			)
+		) {
+			throw Error("Unsupported Tiled format");
+		}
+
+		for (const l of data.layers) {
+			if (l.data?.some((g) => g > 0x0fffffff)) {
+				throw Error("Flipped tiles not supported");
+			}
+		}
+
 		return new Tilemap(
-		data,
-		await Promise.all(
-			data.tilesets.map((t) => loadImage(new URL(t.image, absolute).href)),
-		),
+			data,
+			await Promise.all(
+				data.tilesets.map((t) => loadImage(new URL(t.image, absolute).href)),
+			),
 		);
 	}
 
 	blocked(p: Point) {
 		const d = this.data;
 		return (
-		!Number.isInteger(p.x) ||
-		!Number.isInteger(p.y) ||
-		p.x < 0 ||
-		p.y < 0 ||
-		p.x >= d.width ||
-		p.y >= d.height ||
-		d.layers.some(
-			(l) => l.name === "Collision" && !!l.data?.[p.y * d.width + p.x],
-		)
+			!Number.isInteger(p.x) ||
+			!Number.isInteger(p.y) ||
+			p.x < 0 ||
+			p.y < 0 ||
+			p.x >= d.width ||
+			p.y >= d.height ||
+			d.layers.some(
+				(l) => l.name === "Collision" && !!l.data?.[p.y * d.width + p.x],
+			)
 		);
 	}
 
@@ -90,17 +98,17 @@ export class Tilemap {
 		.filter((l) => l.type === "objectgroup" && l.name === "Characters")
 		.flatMap((l) =>
 			(l.objects ?? []).map((o) => {
-			const id =
-				o.properties?.find((p) => p.name === "characterId")?.value ??
-				o.name;
-			if (typeof id !== "string" || !id) throw Error("Missing characterId");
-			return {
-				id,
-				position: {
-				x: Math.floor(o.x / this.data.tilewidth),
-				y: Math.floor(o.y / this.data.tileheight),
-				},
-			};
+				const id =
+					o.properties?.find((p) => p.name === "characterId")?.value ??
+					o.name;
+				if (typeof id !== "string" || !id) throw Error("Missing characterId");
+				return {
+					id,
+					position: {
+						x: Math.floor(o.x / this.data.tilewidth),
+						y: Math.floor(o.y / this.data.tileheight),
+					},
+				};
 			}),
 		);
 	}
@@ -128,7 +136,7 @@ export class Tilemap {
 				const n = gid - t.firstgid,
 					m = t.margin ?? 0,
 					s = t.spacing ?? 0;
-					
+
 				ctx.drawImage(
 					this.images[index],
 					m + (n % t.columns) * (t.tilewidth + s),
