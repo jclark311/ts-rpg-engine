@@ -1,13 +1,13 @@
-import { Item } from "./Item";
+import { Item } from './Item';
 
 export class Inventory {
-    items: Item[] = [];
+  items: Item[] = [];
 
-    add(item: Item) {
-        this.items.push(item);
-    }
+  add(item: Item) {
+    this.items.push(item);
+  }
 
-    remove(item: Item) {
-        this.items = this.items.filter(i => i !== item);
-    }
+  remove(item: Item) {
+    this.items = this.items.filter((i) => i !== item);
+  }
 }

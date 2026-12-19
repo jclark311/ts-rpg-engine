@@ -21,11 +21,8 @@ export class Weighted<T> implements Operation<T> {
     private children: { weight: number; operation: Operation<T> }[],
     private random = Math.random,
   ) {
-    if (
-      !children.length ||
-      children.some((x) => !Number.isFinite(x.weight) || x.weight <= 0)
-    )
-      throw Error("Invalid weights");
+    if (!children.length || children.some((x) => !Number.isFinite(x.weight) || x.weight <= 0))
+      throw Error('Invalid weights');
   }
   async run(c: T) {
     let n = this.random() * this.children.reduce((s, x) => s + x.weight, 0);

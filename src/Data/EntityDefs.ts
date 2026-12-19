@@ -1,8 +1,8 @@
-import type { EntityDefinition } from "../utils/Types";
+import type { EntityDefinition } from '../utils/Types';
 
 export const entities: Record<string, EntityDefinition> = {
   hero: {
-    texture: "walk_cycle.png",
+    texture: 'walk_cycle.png',
     width: 16,
     height: 24,
     startFrame: 9,
@@ -11,7 +11,7 @@ export const entities: Record<string, EntityDefinition> = {
     layer: 1,
   },
   thief: {
-    texture: "walk_cycle.png",
+    texture: 'walk_cycle.png',
     width: 16,
     height: 24,
     startFrame: 41,
@@ -20,7 +20,7 @@ export const entities: Record<string, EntityDefinition> = {
     layer: 1,
   },
   mage: {
-    texture: "walk_cycle.png",
+    texture: 'walk_cycle.png',
     width: 16,
     height: 24,
     startFrame: 25,
@@ -29,7 +29,7 @@ export const entities: Record<string, EntityDefinition> = {
     layer: 1,
   },
   npc_major: {
-    texture: "walk_cycle.png",
+    texture: 'walk_cycle.png',
     width: 16,
     height: 24,
     startFrame: 105,
@@ -38,7 +38,7 @@ export const entities: Record<string, EntityDefinition> = {
     layer: 1,
   },
   npc_1: {
-    texture: "walk_cycle.png",
+    texture: 'walk_cycle.png',
     width: 16,
     height: 24,
     startFrame: 121,
@@ -47,7 +47,7 @@ export const entities: Record<string, EntityDefinition> = {
     layer: 1,
   },
   npc_2: {
-    texture: "walk_cycle.png",
+    texture: 'walk_cycle.png',
     width: 16,
     height: 24,
     startFrame: 137,
@@ -56,58 +56,58 @@ export const entities: Record<string, EntityDefinition> = {
     layer: 1,
   },
   combat_hero: {
-    texture: "combat_hero.png",
+    texture: 'combat_hero.png',
     width: 64,
     height: 64,
     startFrame: 37,
   },
   combat_thief: {
-    texture: "combat_thief.png",
+    texture: 'combat_thief.png',
     width: 64,
     height: 64,
     startFrame: 37,
   },
   combat_mage: {
-    texture: "combat_mage.png",
+    texture: 'combat_mage.png',
     width: 64,
     height: 64,
     startFrame: 37,
   },
-  goblin: { texture: "goblin.png", width: 32, height: 32, startFrame: 1 },
+  goblin: { texture: 'goblin.png', width: 32, height: 32, startFrame: 1 },
   goblin_field: {
-    texture: "goblin_field.png",
+    texture: 'goblin_field.png',
     width: 32,
     height: 32,
     startFrame: 1,
   },
   goblin_forest: {
-    texture: "goblin_forest.png",
+    texture: 'goblin_forest.png',
     width: 32,
     height: 32,
     startFrame: 1,
   },
   cave_drake: {
-    texture: "cave_drake.png",
+    texture: 'cave_drake.png',
     width: 128,
     height: 64,
     startFrame: 1,
   },
-  cave_bat: { texture: "cave_bat.png", width: 32, height: 32, startFrame: 1 },
+  cave_bat: { texture: 'cave_bat.png', width: 32, height: 32, startFrame: 1 },
   cave_shade: {
-    texture: "cave_shade.png",
+    texture: 'cave_shade.png',
     width: 64,
     height: 64,
     startFrame: 1,
   },
   chest: {
-    texture: "chest.png",
+    texture: 'chest.png',
     width: 16,
     height: 16,
     startFrame: 1,
     openFrame: 2,
   },
   save_point: {
-    texture: "save_point.png",
+    texture: 'save_point.png',
     width: 16,
     height: 16,
     startFrame: 1,
@@ -115,15 +115,15 @@ export const entities: Record<string, EntityDefinition> = {
 };
 
 export const characterStates = {
-  wait: "WaitState",
-  move: "MoveState",
-  npc_stand: "NPCStandState",
-  plan_stroll: "PlanStrollState",
-  follow_path: "FollowPathState",
-  cs_run_anim: "CSRunAnim",
-  cs_hurt: "CSHurt",
-  cs_move: "CSMove",
-  cs_standby: "CSStandby",
-  cs_die_enemy: "CSEnemyDie",
-  cs_hurt_enemy: "CSEnemyHurt",
+  wait: 'WaitState',
+  move: 'MoveState',
+  npc_stand: 'NPCStandState',
+  plan_stroll: 'PlanStrollState',
+  follow_path: 'FollowPathState',
+  cs_run_anim: 'CSRunAnim',
+  cs_hurt: 'CSHurt',
+  cs_move: 'CSMove',
+  cs_standby: 'CSStandby',
+  cs_die_enemy: 'CSEnemyDie',
+  cs_hurt_enemy: 'CSEnemyHurt',
 } as const;

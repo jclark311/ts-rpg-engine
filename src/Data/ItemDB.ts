@@ -1,14 +1,14 @@
-import type { ItemDefinition } from "../utils/Types";
+import type { ItemDefinition } from '../utils/Types';
 
 export const itemDB: Record<string, ItemDefinition> = {
-  empty: { id: 0, name: "", type: "", description: "", stats: {} },
+  empty: { id: 0, name: '', type: '', description: '', stats: {} },
   boneBlade: {
     id: 1,
-    name: "Bone Blade",
-    type: "weapon",
-    icon: "sword",
-    restriction: ["hero"],
-    description: "A wicked sword made from bone.",
+    name: 'Bone Blade',
+    type: 'weapon',
+    icon: 'sword',
+    restriction: ['hero'],
+    description: 'A wicked sword made from bone.',
     stats: {
       add: {
         attack: 5,
@@ -18,11 +18,11 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   boneArmor: {
     id: 2,
-    name: "Bone Armor",
-    type: "armor",
-    icon: "plate",
-    restriction: ["hero"],
-    description: "Armor made from plates of blackened bone.",
+    name: 'Bone Armor',
+    type: 'armor',
+    icon: 'plate',
+    restriction: ['hero'],
+    description: 'Armor made from plates of blackened bone.',
     stats: {
       add: {
         defense: 5,
@@ -33,9 +33,9 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   ringOfTitan: {
     id: 3,
-    name: "Ring of Titan",
-    type: "accessory",
-    description: "Grants the strength of the Titan.",
+    name: 'Ring of Titan',
+    type: 'accessory',
+    description: 'Grants the strength of the Titan.',
     stats: {
       add: {
         strength: 10,
@@ -45,11 +45,11 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   worldTreeBranch: {
     id: 4,
-    name: "World Tree Branch",
-    type: "weapon",
-    icon: "stave",
-    restriction: ["mage"],
-    description: "A hard wood branch.",
+    name: 'World Tree Branch',
+    type: 'weapon',
+    icon: 'stave',
+    restriction: ['mage'],
+    description: 'A hard wood branch.',
     stats: {
       add: {
         attack: 2,
@@ -61,10 +61,10 @@ export const itemDB: Record<string, ItemDefinition> = {
   dragonsCloak: {
     id: 5,
     name: "Dragon's Cloak",
-    type: "armor",
-    icon: "robe",
-    restriction: ["mage"],
-    description: "A cloak of dragon scales.",
+    type: 'armor',
+    icon: 'robe',
+    restriction: ['mage'],
+    description: 'A cloak of dragon scales.',
     stats: {
       add: {
         defense: 3,
@@ -76,7 +76,7 @@ export const itemDB: Record<string, ItemDefinition> = {
   singersStone: {
     id: 6,
     name: "Singer's Stone",
-    type: "accessory",
+    type: 'accessory',
     description: "The stone's song resists magical attacks.",
     stats: {
       add: {
@@ -87,11 +87,11 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   blackDagger: {
     id: 7,
-    name: "Black Dagger",
-    type: "weapon",
-    icon: "dagger",
-    restriction: ["thief"],
-    description: "A dagger made out of an unknown material.",
+    name: 'Black Dagger',
+    type: 'weapon',
+    icon: 'dagger',
+    restriction: ['thief'],
+    description: 'A dagger made out of an unknown material.',
     stats: {
       add: {
         attack: 4,
@@ -101,11 +101,11 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   footpadLeathers: {
     id: 8,
-    name: "Footpad Leathers",
-    type: "armor",
-    icon: "leather",
-    restriction: ["thief"],
-    description: "Light armor for silent movement.",
+    name: 'Footpad Leathers',
+    type: 'armor',
+    icon: 'leather',
+    restriction: ['thief'],
+    description: 'Light armor for silent movement.',
     stats: {
       add: {
         defense: 3,
@@ -115,9 +115,9 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   swiftBoots: {
     id: 9,
-    name: "Swift Boots",
-    type: "accessory",
-    description: "Increases speed by 25%",
+    name: 'Swift Boots',
+    type: 'accessory',
+    description: 'Increases speed by 25%',
     stats: {
       mult: {
         speed: 0.25,
@@ -127,60 +127,60 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   healPotion: {
     id: 10,
-    name: "Heal Potion",
-    type: "useable",
-    description: "Heal a small amount of HP.",
+    name: 'Heal Potion',
+    type: 'useable',
+    description: 'Heal a small amount of HP.',
     use: {
-      action: "hp_restore",
+      action: 'hp_restore',
       restore: 250,
       target: {
-        selector: "MostHurtParty",
+        selector: 'MostHurtParty',
         switchSides: true,
-        type: "One",
+        type: 'One',
       },
-      hint: "Choose target to heal.",
+      hint: 'Choose target to heal.',
     },
     price: 50,
   },
   phoenixDown: {
     id: 11,
-    name: "Phoenix Down",
-    type: "useable",
-    description: "Revives a fallen party member.",
+    name: 'Phoenix Down',
+    type: 'useable',
+    description: 'Revives a fallen party member.',
     use: {
-      action: "revive",
+      action: 'revive',
       restore: 0.25,
       target: {
-        selector: "DeadParty",
+        selector: 'DeadParty',
         switchSides: true,
-        type: "One",
+        type: 'One',
       },
-      hint: "Choose target to revive.",
+      hint: 'Choose target to revive.',
     },
     price: 100,
   },
   manaPotion: {
     id: 12,
-    name: "Mana Potion",
-    type: "useable",
-    description: "Restores a small amount of MP.",
+    name: 'Mana Potion',
+    type: 'useable',
+    description: 'Restores a small amount of MP.',
     use: {
-      action: "mp_restore",
+      action: 'mp_restore',
       restore: 50,
       target: {
-        selector: "MostDrainedParty",
+        selector: 'MostDrainedParty',
         switchSides: true,
-        type: "One",
+        type: 'One',
       },
-      hint: "Choose target to restore mana.",
+      hint: 'Choose target to restore mana.',
     },
     price: 100,
   },
   mysteriousTorque: {
     id: 13,
-    name: "Mysterious Torque",
-    type: "accessory",
-    description: "A golden torque that glitters.",
+    name: 'Mysterious Torque',
+    type: 'accessory',
+    description: 'A golden torque that glitters.',
     stats: {
       add: {
         strength: 10,
@@ -191,15 +191,15 @@ export const itemDB: Record<string, ItemDefinition> = {
   },
   gemstone: {
     id: 14,
-    name: "Gemstone",
-    type: "key",
-    description: "Red gemstone shaped like a small skull.",
+    name: 'Gemstone',
+    type: 'key',
+    description: 'Red gemstone shaped like a small skull.',
   },
   keystone: {
     id: 15,
-    name: "Keystone",
-    type: "key",
-    description: "A heavy stone orb.",
+    name: 'Keystone',
+    type: 'key',
+    description: 'A heavy stone orb.',
   },
 };
 

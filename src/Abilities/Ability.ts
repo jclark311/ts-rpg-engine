@@ -1,8 +1,10 @@
-import { Character } from "../Character/Character";
+import { Character } from '../Character/Character';
 
 export abstract class Ability {
-    constructor(public name: string, public cooldown: number) {}
+  constructor(
+    public name: string,
+    public cooldown: number,
+  ) {}
 
-    abstract use(target: Character): void;
+  abstract use(target: Character): void;
 }
-

@@ -5,10 +5,9 @@ export interface Vector2 {
   y: number;
 }
 
-export type Direction = "up" | "down" | "left" | "right";
+export type Direction = 'up' | 'down' | 'left' | 'right';
 
-export type SpriteAnimationState =
-  "idle" | "walk" | "run" | "attack" | "cast" | "hurt" | "death";
+export type SpriteAnimationState = 'idle' | 'walk' | 'run' | 'attack' | 'cast' | 'hurt' | 'death';
 
 export interface SpriteFrame {
   readonly x: number;
@@ -33,11 +32,7 @@ export interface SpriteAnimationHandle {
   readonly cancelled: boolean;
 }
 
-export function getDirection(
-  from: Vector2,
-  to: Vector2,
-  fallback: Direction = "down",
-): Direction {
+export function getDirection(from: Vector2, to: Vector2, fallback: Direction = 'down'): Direction {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
 
@@ -46,8 +41,8 @@ export function getDirection(
   }
 
   if (Math.abs(dx) > Math.abs(dy)) {
-    return dx > 0 ? "right" : "left";
+    return dx > 0 ? 'right' : 'left';
   }
 
-  return dy > 0 ? "down" : "up";
+  return dy > 0 ? 'down' : 'up';
 }

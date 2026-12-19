@@ -1,10 +1,10 @@
-import type { ActorDefinition } from "../utils/Types";
+import type { ActorDefinition } from '../utils/Types';
 
 export const enemyDefs: Record<string, ActorDefinition> = {
   goblin: {
-    id: "goblin",
-    name: "Arena Goblin",
-    actions: ["attack"],
+    id: 'goblin',
+    name: 'Arena Goblin',
+    actions: ['attack'],
     stealItem: 10,
     stats: {
       hp_now: 60,
@@ -32,9 +32,9 @@ export const enemyDefs: Record<string, ActorDefinition> = {
     },
   },
   goblin_field: {
-    id: "goblin_field",
-    name: "Field Goblin",
-    actions: ["attack"],
+    id: 'goblin_field',
+    name: 'Field Goblin',
+    actions: ['attack'],
     stealItem: 10,
     stats: {
       hp_now: 40,
@@ -62,9 +62,9 @@ export const enemyDefs: Record<string, ActorDefinition> = {
     },
   },
   goblin_forest: {
-    id: "goblin_forest",
-    name: "Forest Goblin",
-    actions: ["attack"],
+    id: 'goblin_forest',
+    name: 'Forest Goblin',
+    actions: ['attack'],
     stealItem: 10,
     stats: {
       hp_now: 60,
@@ -92,9 +92,9 @@ export const enemyDefs: Record<string, ActorDefinition> = {
     },
   },
   cave_drake: {
-    id: "cave_drake",
-    name: "Cave Drake",
-    actions: ["attack"],
+    id: 'cave_drake',
+    name: 'Cave Drake',
+    actions: ['attack'],
     stealItem: 10,
     stats: {
       hp_now: 250,

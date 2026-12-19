@@ -1,57 +1,57 @@
 // Enums for strong typing
 export enum RaceType {
-	HUMAN = "Human",
-	ELF = "Elf",
-	DWARF = "Dwarf",
-	ORC = "Orc",
-	GOBLIN = "Goblin",
+  HUMAN = 'Human',
+  ELF = 'Elf',
+  DWARF = 'Dwarf',
+  ORC = 'Orc',
+  GOBLIN = 'Goblin',
 }
 
 export enum ClassType {
-	WARRIOR = "Warrior",
-	MAGE = "Mage",
-	ROGUE = "Rogue",
-	BOUNTY_HUNTER = "Bounty Hunter",
-	IMPERIAL_AGENT = "Imperial Agent",
-	SITH_INQUISITOR = "Sith Inquisitor",
-	SITH_WARRIOR = "Sith Warrior",
-	TROOPER = "Trooper",
-	SMUGGLER = "Smuggler",
-	JEDI_CONSULAR = "Jedi Consular",
-	JEDI_KNIGHT = "Jedi Knight",
+  WARRIOR = 'Warrior',
+  MAGE = 'Mage',
+  ROGUE = 'Rogue',
+  BOUNTY_HUNTER = 'Bounty Hunter',
+  IMPERIAL_AGENT = 'Imperial Agent',
+  SITH_INQUISITOR = 'Sith Inquisitor',
+  SITH_WARRIOR = 'Sith Warrior',
+  TROOPER = 'Trooper',
+  SMUGGLER = 'Smuggler',
+  JEDI_CONSULAR = 'Jedi Consular',
+  JEDI_KNIGHT = 'Jedi Knight',
 }
 
 export enum AdvancedClassType {
-  KNIGHT = "Knight",
-  BERSERKER = "Berserker",
-  ARCHMAGE = "Archmage",
-  ASSASSIN = "Assassin",
+  KNIGHT = 'Knight',
+  BERSERKER = 'Berserker',
+  ARCHMAGE = 'Archmage',
+  ASSASSIN = 'Assassin',
 }
 
 export enum StatType {
-	HP = "HP",
-	MP = "MP",
-	STR = "Strength",
-	DEX = "Dexterity",
-	INT = "Intelligence",
-	VIT = "Vitality",
-	ATK = "ATK",
-	DEF = "DEF",
-	EVA = "EVA",
-	CRIT_CHANCE = "CRIT_CHANCE",
-	CRIT_DAMAGE = "CRIT_DAMAGE",
+  HP = 'HP',
+  MP = 'MP',
+  STR = 'Strength',
+  DEX = 'Dexterity',
+  INT = 'Intelligence',
+  VIT = 'Vitality',
+  ATK = 'ATK',
+  DEF = 'DEF',
+  EVA = 'EVA',
+  CRIT_CHANCE = 'CRIT_CHANCE',
+  CRIT_DAMAGE = 'CRIT_DAMAGE',
 }
 
 // ---------- MODIFIERS ----------
 export enum ModifierType {
-  FLAT = "FLAT",
-  PERCENT = "PERCENT",
+  FLAT = 'FLAT',
+  PERCENT = 'PERCENT',
 }
 
 export enum EquipmentSlot {
-  WEAPON = "Weapon",
-  ARMOR = "Armor",
-  ACCESSORY = "Accessory",
+  WEAPON = 'Weapon',
+  ARMOR = 'Armor',
+  ACCESSORY = 'Accessory',
 }
 
 export type StatId = string;
@@ -86,7 +86,7 @@ export interface OddmentEntry<T> {
 export interface TargetDefinition {
   selector: string;
   switchSides?: boolean;
-  type: "One" | "Side" | string;
+  type: 'One' | 'Side' | string;
   hint?: string;
 }
 

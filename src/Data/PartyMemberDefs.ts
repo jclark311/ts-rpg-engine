@@ -1,4 +1,4 @@
-import type { ActorDefinition } from "../utils/Types";
+import type { ActorDefinition } from '../utils/Types';
 // import Dice from '../Core/Dice';
 // import { statGrowth } from './StatDefs';
 
