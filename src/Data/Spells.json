@@ -1,0 +1,34 @@
+[
+    {
+        "id": "fireball",
+        "name": "Fireball",
+        "description": "Deals fire damage and burns enemies.",
+        "manaCost": 20,
+        "cooldown": 3,
+        "effects": [
+            {
+                "type": "damage",
+                "power": 30,
+                "element": "fire"
+            },
+            {
+                "type": "status",
+                "statusId": "burn",
+                "duration": 5
+            }
+        ]
+    },
+    {
+        "id": "heal",
+        "name": "Heal",
+        "description": "Restores health to a target.",
+        "manaCost": 10,
+        "cooldown": 2,
+        "effects": [
+            {
+                "type": "heal",
+                "power": 40
+            }
+        ]
+    }
+]

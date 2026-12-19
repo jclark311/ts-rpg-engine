@@ -1,16 +1,16 @@
 export const specialDB = {
   slash: {
-    name: "Slash",
+    name: 'Slash',
     mpCost: 15,
-    action: "slash",
+    action: 'slash',
     timePoints: 10,
-    target: { selector: "SideEnemy", switchSides: false, type: "Side" },
+    target: { selector: 'SideEnemy', switchSides: false, type: 'Side' },
   },
   steal: {
-    name: "Steal",
+    name: 'Steal',
     mpCost: 0,
-    action: "steal",
+    action: 'steal',
     timePoints: 10,
-    target: { selector: "WeakestEnemy", switchSides: false, type: "One" },
+    target: { selector: 'WeakestEnemy', switchSides: false, type: 'One' },
   },
 } as const;

@@ -1,10 +1,86 @@
 [
-  {
-    "id": "fireball",
-    "manaCost": 5,
-    "range": 5,
-    "radius": 1,
-    "target": "enemy",
-    "effect": { "type": "damage", "amount": 15 }
-  }
+    {
+        "id": "fireball",
+        "type": "damage",
+        "name": "Fireball",
+        "description": "Deals fire damage.",
+        "manaCost": 20,
+        "cooldown": 3,
+        "power": 30,
+        "element": "fire"
+    },
+    {
+        "id": "wind-slash",
+        "type": "damage",
+        "name": "Wind Slash",
+        "description": "Deals wind damage.",
+        "manaCost": 10,
+        "cooldown": 1,
+        "power": 20,
+        "element": "wind"
+    },
+    {
+        "id": "meteor",
+        "type": "aoe",
+        "name": "Meteor",
+        "description": "Damages enemies in an area.",
+        "manaCost": 35,
+        "cooldown": 8,
+        "power": 50,
+        "element": "fire",
+        "radius": 3,
+        "center": "target",
+        "friendlyFire": false,
+        "falloff": true
+    },
+    {
+        "id": "inferno",
+        "type": "combo",
+        "name": "Inferno",
+        "description": "Triggers powerful fire combos.",
+        "manaCost": 30,
+        "cooldown": 5,
+        "power": 60,
+        "element": "fire",
+        "combos": [
+            {
+                "sequence": [
+                    "fireball",
+                    "wind-slash"
+                ],
+                "window": 5,
+                "multiplier": 2,
+                "bonusEffects": [
+                    {
+                        "type": "status",
+                        "statusId": "burn",
+                        "duration": 5
+                    }
+                ]
+            },
+            {
+                "sequence": [
+                    "fireball",
+                    "fireball"
+                ],
+                "window": 8,
+                "multiplier": 1.5
+            }
+        ]
+    },
+    {
+        "id": "poison",
+        "type": "dot",
+        "name": "Poison",
+        "description": "Deals poison damage over time.",
+        "manaCost": 15,
+        "cooldown": 4,
+        "power": 10,
+        "element": "poison",
+        "duration": 10,
+        "interval": 2,
+        "magicScaling": 0.5,
+        "stacking": "stack",
+        "maxStacks": 3
+    }
 ]
