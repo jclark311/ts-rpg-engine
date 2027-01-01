@@ -1,0 +1,14 @@
+{
+    "type": "tileset",
+    "name": "world_encounter_palette",
+    "firstgid": 69,
+    "tilewidth": 16,
+    "tileheight": 16,
+    "tilecount": 352,
+    "columns": 16,
+    "spacing": 0,
+    "margin": 0,
+    "image": "../images/encounter_palette.png",
+    "imagewidth": 128,
+    "imageheight": 128
+}

@@ -1,0 +1,20 @@
+{
+    "type": "tileset",
+    "name": "collision_tileset",
+    "tilewidth": 16,
+    "tileheight": 16,
+    "tilecount": 64,
+    "columns": 8,
+    "image": "../images/collision_tileset.png",
+    "imagewidth": 128,
+    "imageheight": 128,
+    "margin": 0,
+    "spacing": 0,
+    "properties": [
+        {
+            "name": "walkable",
+            "type": "bool",
+            "value": false
+        }
+    ]
+}

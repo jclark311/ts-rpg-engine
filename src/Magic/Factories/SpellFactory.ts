@@ -1,6 +1,4 @@
-// import type { SpellConfig } from "../SpellConfig";
 import { Spell } from "../Spell";
-import { SpellEffectFactory } from "./SpellEffectFactory";
 import type { SpellCreator } from "./Creators/SpellCreator";
 import type { SpellConfigMap, SpellType, SpellConfig, ConfigFor } from "../SpellConfigMap";
 

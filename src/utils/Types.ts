@@ -163,3 +163,7 @@ export interface GameMapLike {
   tileToScreen?(x: number, y: number): { x: number; y: number };
   getTileFoot?(x?: number, y?: number): { x: number; y: number };
 }
+
+export interface Action<TContext> {
+    execute(context: TContext): void | Promise<void>;
+}

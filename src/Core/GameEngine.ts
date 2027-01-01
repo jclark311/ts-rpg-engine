@@ -1,219 +1,449 @@
-import { Character } from '../Character/Character';
-import { TilemapSystem } from '../World/TilemapSystem';
-import { GameClock } from './GameClock';
+import { GameContext } from "./GameContext";
 
-export class GameEngine {
-    private running = false;
-    private lastTime = 0;
-
-    private keys = new Set<string>();
-	private frame: number | null = null;
-	private last = 0;
-  	private down = (e: KeyboardEvent) => {
-    	if (e.key.startsWith('Arrow')) {
-      		e.preventDefault();
-      		this.keys.add(e.key);
-    	}
-  	};
-
-  	private up = (e: KeyboardEvent) => {
-    	this.keys.delete(e.key);
-  	};
-
-  	private blur = () => this.keys.clear();
-
-    constructor(
-        private readonly clock: GameClock,
-        private readonly characters: Character[]
-    ) {}
-
-    start(): void {
-        if (this.running) {
-            return;
-        }
-
-        window.addEventListener('keydown', this.down);
-        window.addEventListener('keyup', this.up);
-        window.addEventListener('blur', this.blur);
-
-        this.running = true;
-        this.lastTime = performance.now();
-
-        requestAnimationFrame(this.loop);
-    }
-
-    stop(): void {
-        this.running = false;
-        window.removeEventListener('keydown', this.down);
-        window.removeEventListener('keyup', this.up);
-        window.removeEventListener('blur', this.blur);
-        this.keys.clear();
-    }
-
-    private loop = (timestamp: number): void => {
-        if (!this.running) {
-            return;
-        }
-
-        const deltaTime =
-            (timestamp - this.lastTime) / 1000;
-
-        this.lastTime = timestamp;
-
-        const player = this.characters.find(character => character.id === 'mage');
-        if (!player?.sprite.moving) {
-            const dirs: [string, number, number][] = [
-                ['ArrowUp', 0, -1],
-        		['ArrowDown', 0, 1],
-        		['ArrowLeft', -1, 0],
-        		['ArrowRight', 1, 0],
-            ];
-            const d = dirs.find((x) => this.keys.has(x[0]));
-            
-            if (d) {
-                let newDir = { x: d[1], y: d[2] }
-                player?.moveTo(newDir)
-            }
-        }
-
-        this.update(deltaTime);
-        this.render();
-
-        if (this.running) {
-            requestAnimationFrame(this.loop);
-        }
-
-
-
-        //     	const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
-//     	this.last = now;
-//     	this.world.update(dt);
-
-//     	if (!this.player.sprite.moving) {
-//       		const dirs: [string, number, number][] = [
-//         		['ArrowUp', 0, -1],
-//         		['ArrowDown', 0, 1],
-//         		['ArrowLeft', -1, 0],
-//         		['ArrowRight', 1, 0],
-//       		];
-//       		const d = dirs.find((x) => this.keys.has(x[0]));
-//       		if (d) this.world.move(this.player, d[1], d[2]);
-//     	}
-
-//     	const ctx = this.canvas.getContext('2d')!;
-//     	const m = this.world.map.data;
-//     	const scale = Math.min(
-//       		this.canvas.width / (m.width * m.tilewidth),
-//       		this.canvas.height / (m.height * m.tileheight),
-//     	);
-
-// 		ctx.setTransform(1, 0, 0, 1, 0, 0);
-// 		ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-// 		ctx.imageSmoothingEnabled = false;
-
-//     	ctx.setTransform(
-//       		scale,
-//       		0,
-//       		0,
-//       		scale,
-//       		(this.canvas.width - m.width * m.tilewidth * scale) / 2,
-//       		(this.canvas.height - m.height * m.tileheight * scale) / 2,
-//     	);
-
-//     	this.world.render(ctx);
-    };
-
-    update(deltaTime: number): void {
-        this.clock.update(deltaTime);
-
-        for (const character of this.characters) {
-            character.update(deltaTime);
-        }
-    }
-
-    render(): void {
-        // Canvas renderer.
-    }
+export enum GameEngineState {
+    Stopped = "stopped",
+    Running = "running",
+    Paused = "paused"
 }
 
-// export class GameEngine {
-// 	private keys = new Set<string>();
-// 	private frame: number | null = null;
-// 	private last = 0;
-//   	private down = (e: KeyboardEvent) => {
-//     	if (e.key.startsWith('Arrow')) {
-//       		e.preventDefault();
-//       		this.keys.add(e.key);
-//     	}
-//   	};
+export interface GameEngineStatistics {
+    fps: number;
+    frameTime: number;
+    updateCount: number;
+    frameCount: number;
+    droppedSimulationTime: number;
+}
 
-//   	private up = (e: KeyboardEvent) => {
-//     	this.keys.delete(e.key);
-//   	};
+export class GameEngine {
+    // --------------------------------------------------
+    // Configuration
+    // --------------------------------------------------
+    private readonly fixedDeltaTime: number;
+    private readonly maxDeltaTime: number;
+    private readonly maxUpdatesPerFrame = 8;
 
-//   	private blur = () => this.keys.clear();
+    // --------------------------------------------------
+    // Engine state
+    // --------------------------------------------------
+    private engineState = GameEngineState.Stopped;
+    private animationFrameId: number | null = null;
+    private lastFrameTime: number | null = null;
+    private accumulator = 0;
 
-// 	constructor(
-// 		private canvas: HTMLCanvasElement,
-// 		private world: TilemapSystem,
-// 		private player: Character,
-// 	) {}
+    // --------------------------------------------------
+    // Statistics
+    // --------------------------------------------------
+    private currentFPS = 0;
+    private frameTime = 0;
+    private frameCount = 0;
+    private updateCount = 0;
+    private fpsFrameCount = 0;
+    private fpsElapsedTime = 0;
+    private droppedSimulationTime = 0;
 
-// 	start() {
-// 		if (this.frame !== null) return;
-// 		window.addEventListener('keydown', this.down);
-// 		window.addEventListener('keyup', this.up);
-// 		window.addEventListener('blur', this.blur);
-// 		this.last = performance.now();
-// 		this.frame = requestAnimationFrame(this.tick);
-// 	}
+    // --------------------------------------------------
+    // Constructor
+    // --------------------------------------------------
+    constructor(
+        private readonly game: GameContext
+    ) {
+        const targetFPS = game.config.targetFPS;
+        const maxDeltaTime = game.config.maxDeltaTime;
 
-// 	stop() {
-// 		if (this.frame !== null) cancelAnimationFrame(this.frame);
-// 		this.frame = null;
-// 		window.removeEventListener('keydown', this.down);
-// 		window.removeEventListener('keyup', this.up);
-// 		window.removeEventListener('blur', this.blur);
-// 		this.keys.clear();
-// 	}
+        if (
+            !Number.isFinite(targetFPS) ||
+            targetFPS <= 0
+        ) {
+            throw new Error(
+                "targetFPS must be a positive number."
+            );
+        }
 
-//   	private tick = (now: number) => {
-//     	const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
-//     	this.last = now;
-//     	this.world.update(dt);
+        if (
+            !Number.isFinite(maxDeltaTime) ||
+            maxDeltaTime <= 0
+        ) {
+            throw new Error(
+                "maxDeltaTime must be a positive number."
+            );
+        }
 
-//     	if (!this.player.sprite.moving) {
-//       		const dirs: [string, number, number][] = [
-//         		['ArrowUp', 0, -1],
-//         		['ArrowDown', 0, 1],
-//         		['ArrowLeft', -1, 0],
-//         		['ArrowRight', 1, 0],
-//       		];
-//       		const d = dirs.find((x) => this.keys.has(x[0]));
-//       		if (d) this.world.move(this.player, d[1], d[2]);
-//     	}
+        this.fixedDeltaTime = 1 / targetFPS;
+        this.maxDeltaTime = maxDeltaTime;
+    }
 
-//     	const ctx = this.canvas.getContext('2d')!;
-//     	const m = this.world.map.data;
-//     	const scale = Math.min(
-//       		this.canvas.width / (m.width * m.tilewidth),
-//       		this.canvas.height / (m.height * m.tileheight),
-//     	);
+    // --------------------------------------------------
+    // Accessors
+    // --------------------------------------------------
+    public get state(): GameEngineState {
+        return this.engineState;
+    }
 
-// 		ctx.setTransform(1, 0, 0, 1, 0, 0);
-// 		ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-// 		ctx.imageSmoothingEnabled = false;
+    public get isRunning(): boolean {
+        return this.engineState ===
+            GameEngineState.Running;
+    }
 
-//     	ctx.setTransform(
-//       		scale,
-//       		0,
-//       		0,
-//       		scale,
-//       		(this.canvas.width - m.width * m.tilewidth * scale) / 2,
-//       		(this.canvas.height - m.height * m.tileheight * scale) / 2,
-//     	);
+    public get isPaused(): boolean {
+        return this.engineState ===
+            GameEngineState.Paused;
+    }
 
-//     	this.world.render(ctx);
-//     	this.frame = requestAnimationFrame(this.tick);
-//   	};
-// }
+    public get fps(): number {
+        return this.currentFPS;
+    }
+
+    public get deltaTime(): number {
+        return this.fixedDeltaTime;
+    }
+
+    public get statistics(): GameEngineStatistics {
+        return {
+            fps: this.currentFPS,
+            frameTime: this.frameTime,
+            updateCount: this.updateCount,
+            frameCount: this.frameCount,
+            droppedSimulationTime:
+                this.droppedSimulationTime
+        };
+    }
+
+    // --------------------------------------------------
+    // Start
+    // --------------------------------------------------
+
+    public start(): void {
+        if (this.isRunning) {
+            return;
+        }
+
+        if (this.game.isDisposed) {
+
+            throw new Error(
+                "Cannot start a disposed game."
+            );
+        }
+
+        if (!this.game.isInitialized) {
+            throw new Error(
+                "Cannot start an uninitialized game."
+            );
+        }
+
+        if (this.isPaused) {
+
+            this.resume();
+
+            return;
+        }
+
+        this.resetTiming();
+
+        this.resetStatistics();
+
+        this.engineState = GameEngineState.Running;
+
+        this.scheduleNextFrame();
+    }
+
+    // --------------------------------------------------
+    // Stop
+    // --------------------------------------------------
+
+    public stop(): void {
+        this.engineState = GameEngineState.Stopped;
+
+        this.cancelScheduledFrame();
+        this.resetTiming();
+
+        this.game.input.clear();
+    }
+
+    // --------------------------------------------------
+    // Pause
+    // --------------------------------------------------
+
+    public pause(): void {
+        if (!this.isRunning) {
+            return;
+        }
+
+        this.engineState = GameEngineState.Paused;
+
+        this.cancelScheduledFrame();
+
+        this.resetTiming();
+
+        this.game.input.clear();
+    }
+
+    // --------------------------------------------------
+    // Resume
+    // --------------------------------------------------
+    public resume(): void {
+        if (!this.isPaused) {
+            return;
+        }
+
+        if (this.game.isDisposed) {
+            return;
+        }
+
+        this.resetTiming();
+
+        this.fpsElapsedTime = 0;
+        this.fpsFrameCount = 0;
+
+        this.engineState = GameEngineState.Running;
+
+        this.scheduleNextFrame();
+    }
+
+    // --------------------------------------------------
+    // Main game loop
+    // --------------------------------------------------
+    private readonly loop = (
+        timestamp: number
+    ): void => {
+        this.animationFrameId = null;
+
+        if (!this.isRunning) {
+            return;
+        }
+
+        try {
+            // Initialize the timestamp on the
+            // first frame.
+            if (this.lastFrameTime === null) {
+                this.lastFrameTime = timestamp;
+            }
+
+            // requestAnimationFrame timestamps
+            // are measured in milliseconds.
+            const rawDeltaTime = Math.max(
+                0,
+                (
+                    timestamp -
+                    this.lastFrameTime
+                ) / 1000
+            );
+
+            this.lastFrameTime = timestamp;
+            this.frameTime = rawDeltaTime * 1000;
+
+            // Prevent large simulation jumps after
+            // browser stalls or inactive tabs.
+            const deltaTime = Math.min(
+                rawDeltaTime,
+                this.maxDeltaTime
+            );
+
+            this.droppedSimulationTime +=
+                rawDeltaTime - deltaTime;
+
+            this.accumulator += deltaTime;
+
+            // ==========================================
+            // Fixed-timestep updates
+            // ==========================================
+            let updates = 0;
+
+            while (
+                this.accumulator >= this.fixedDeltaTime &&
+                updates < this.maxUpdatesPerFrame &&
+                this.isRunning
+            ) {
+                this.update(this.fixedDeltaTime);
+
+                this.accumulator -= this.fixedDeltaTime;
+
+                updates++;
+
+                this.updateCount++;
+            }
+
+            if (!this.isRunning) {
+                this.resetTiming();
+
+                return;
+            }
+
+            // Prevent the spiral of death when
+            // updates cannot keep up with real time.
+            if (
+                updates === this.maxUpdatesPerFrame &&
+                this.accumulator >= this.fixedDeltaTime
+            ) {
+                const remainder =
+                    this.accumulator %
+                    this.fixedDeltaTime;
+
+                this.droppedSimulationTime +=
+                    this.accumulator - remainder;
+
+                this.accumulator = remainder;
+            }
+
+            // ==========================================
+            // Render interpolation
+            // ==========================================
+            const interpolation = Math.max(
+                0,
+                Math.min(
+                    1,
+                    this.accumulator /
+                        this.fixedDeltaTime
+                )
+            );
+
+            this.updateStatistics(rawDeltaTime);
+
+            this.render(interpolation);
+
+            this.frameCount++;
+
+            // ==========================================
+            // Schedule the next frame
+            // ==========================================
+            if (this.isRunning) {
+                this.scheduleNextFrame();
+            }
+
+        } catch (error) {
+            this.stop();
+
+            console.error(
+                "Game engine encountered an error:",
+                error
+            );
+
+            throw error;
+        }
+    };
+
+    // --------------------------------------------------
+    // Update
+    // --------------------------------------------------
+    private update(deltaTime: number): void {
+        this.game.update(deltaTime);
+    }
+
+    // --------------------------------------------------
+    // Render
+    // --------------------------------------------------
+    private render(interpolation: number): void {
+        this.game.render(interpolation);
+    }
+
+    // --------------------------------------------------
+    // Single simulation step
+    // --------------------------------------------------
+    public step(): void {
+
+        if (this.isRunning) {
+
+            throw new Error(
+                "Pause the engine before stepping."
+            );
+        }
+
+        if (
+            !this.game.isInitialized ||
+            this.game.isDisposed
+        ) {
+            return;
+        }
+
+        this.update(this.fixedDeltaTime);
+
+        this.updateCount++;
+
+        this.render(0);
+
+        this.frameCount++;
+    }
+
+    // --------------------------------------------------
+    // Manual rendering
+    // --------------------------------------------------
+    public renderFrame(): void {
+        if (
+            !this.game.isInitialized ||
+            this.game.isDisposed
+        ) {
+            return;
+        }
+
+        this.render(0);
+    }
+
+    // --------------------------------------------------
+    // Frame scheduling
+    // --------------------------------------------------
+    private scheduleNextFrame(): void {
+
+        if (this.animationFrameId !== null) {
+            return;
+        }
+
+        this.animationFrameId =
+            requestAnimationFrame(this.loop);
+    }
+
+    private cancelScheduledFrame(): void {
+
+        if (this.animationFrameId === null) {
+            return;
+        }
+
+        cancelAnimationFrame(
+            this.animationFrameId
+        );
+
+        this.animationFrameId = null;
+    }
+
+    // --------------------------------------------------
+    // FPS calculation
+    // --------------------------------------------------
+    private updateStatistics(
+        deltaTime: number
+    ): void {
+
+        this.fpsFrameCount++;
+
+        this.fpsElapsedTime += deltaTime;
+
+        if (this.fpsElapsedTime >= 1) {
+
+            this.currentFPS =
+                this.fpsFrameCount /
+                this.fpsElapsedTime;
+
+            this.fpsFrameCount = 0;
+
+            this.fpsElapsedTime = 0;
+        }
+    }
+
+    // --------------------------------------------------
+    // Reset timing
+    // --------------------------------------------------
+    private resetTiming(): void {
+        this.lastFrameTime = null;
+        this.accumulator = 0;
+    }
+
+    // --------------------------------------------------
+    // Reset statistics
+    // --------------------------------------------------
+    private resetStatistics(): void {
+        this.currentFPS = 0;
+        this.frameTime = 0;
+        this.frameCount = 0;
+        this.updateCount = 0;
+        this.fpsFrameCount = 0;
+        this.fpsElapsedTime = 0;
+        this.droppedSimulationTime = 0;
+    }
+}

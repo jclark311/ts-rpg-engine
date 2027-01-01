@@ -71,33 +71,3 @@ export type SpellConfig =
     | ComboSpellConfig
     | DoTSpellConfig
     | CompositeSpellConfig;
-
-// export type SpellEffectConfig =
-//     | {
-//         type: "damage";
-//         power: number;
-//         element: string;
-//     }
-//     | {
-//         type: "heal";
-//         power: number;
-//     }
-//     | {
-//         type: "status";
-//         statusId: string;
-//         duration: number;
-//     };
-
-// export interface SpellConfig extends SpellDefinition {
-//     effects: SpellEffectConfig[];
-// }
-
-// Original Implementation:
-// export interface SpellConfig {
-//   id: string;
-//   manaCost: number;
-//   range: number;
-//   radius?: number;
-//   target: 'enemy' | 'ally';
-//   effect: EffectConfig;
-// }

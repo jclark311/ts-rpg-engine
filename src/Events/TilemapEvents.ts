@@ -13,6 +13,13 @@ export interface TilemapEvents {
         position: Vector2;
     };
 
+    "tile:interact": {
+        mapId: string;
+        entityId: string;
+        interactionId: string;
+        position: Vector2;
+    };
+
     "entity:move": {
         entityId: string;
         from: Vector2;
@@ -22,14 +29,9 @@ export interface TilemapEvents {
 
     "entity:move-blocked": {
         entityId: string;
-        position: Vector2;
+        from: Vector2;
+        to: Vector2;
         reason: string;
-    };
-
-    "tile:interact": {
-        entityId: string;
-        position: Vector2;
-        interactionId: string;
     };
 
     "map:loaded": {

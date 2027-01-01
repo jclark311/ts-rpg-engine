@@ -11,17 +11,3 @@ export interface SpellContext {
     readonly timestamp: number;
     readonly targeting: SpellTargetingSystem;
 }
-
-// First Spell Refactor - Before AoE, Combo, and DoT
-// export interface SpellContext {
-//     readonly caster: Character;
-//     readonly targets: readonly Character[];
-//     readonly timestamp: number;
-// }
-
-// Original Implementation:
-// export interface SpellContext {
-//   caster: Character;
-//   targets: Character[];
-//   events: GameEventBus;
-// }

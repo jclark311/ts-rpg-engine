@@ -1,51 +1,51 @@
-// import { Combatant } from "./Combatant";
-// import { CombatResult } from "./CombatResult";
+import type { Combatant } from "../Combat/Combatant";
+import type { CombatResult } from "../Combat/CombatResult";
 
-// export interface CombatEvents {
-//     "combat:started": {
-//         combatants: readonly Combatant[];
-//     };
+export interface CombatEvents {
 
-//     "combat:ended": {
-//         winningTeam: string | null;
-//     };
+    "combat:started": {
+        combatants: readonly Combatant[];
+    };
 
-//     "combat:turn-started": {
-//         actor: Combatant;
-//         round: number;
-//     };
+    "combat:ended": {
+        winningTeam: string | null;
+    };
 
-//     "combat:turn-ended": {
-//         actor: Combatant;
-//         round: number;
-//     };
+    "combat:turn-started": {
+        actor: Combatant;
+        round: number;
+    };
 
-//     "combat:action-started": {
-//         actionId: string;
-//         actor: Combatant;
-//     };
+    "combat:turn-ended": {
+        actor: Combatant;
+        round: number;
+    };
 
-//     "combat:action-completed": {
-//         actor: Combatant;
-//         result: CombatResult;
-//     };
+    "combat:action-started": {
+        actionId: string;
+        actor: Combatant;
+    };
 
-//     "combat:damage": {
-//         source: Combatant;
-//         target: Combatant;
-//         amount: number;
-//         critical: boolean;
-//     };
+    "combat:action-completed": {
+        actor: Combatant;
+        result: CombatResult;
+    };
 
-//     "combat:character-defeated": {
-//         character: Combatant;
-//     };
-// }
+    "combat:damage": {
+        source: Combatant;
+        target: Combatant;
+        amount: number;
+        critical: boolean;
+    };
 
-// export interface CombatEventPublisher {
+    "combat:character-defeated": {
+        character: Combatant;
+    };
+}
 
-//     publish<K extends keyof CombatEvents>(
-//         type: K,
-//         payload: CombatEvents[K]
-//     ): void;
-// }
+export interface CombatEventPublisher {
+    publish<K extends keyof CombatEvents>(
+        type: K,
+        payload: CombatEvents[K]
+    ): void;
+}

@@ -1,0 +1,14 @@
+{
+    "type": "tileset",
+    "name": "town_tileset",
+    "tilewidth": 16, 
+    "tileheight": 16, 
+    "tilecount": 198, 
+    "columns": 11,
+    "image": "../images/town_tileset.png",
+    "imagewidth": 176, 
+    "imageheight": 288,
+    "margin": 0,
+    "spacing": 0
+}
+

@@ -1,354 +1,640 @@
-import { GameContext } from './Core/GameContext';
-// import type { SpellConfig } from './Magic/Spell';
-import type { SpellConfig } from './Magic/SpellConfig';
-import { StatType, AdvancedClassType, ClassType, RaceType } from './utils/Types';
-import { CharacterClass } from './Character/CharacterClass';
-import { Race } from './Character/Race';
-import type { GameEvents } from './Events/GameEvents';
-import spellConfigs from "./Data/Spells.json";
-import { GameEventBus } from './Core/GameEventBus';
-import { SpellCastingSystem } from './Magic/Systems/SpellCastingSystem';
-import { SpellFactory } from './Magic/Factories/SpellFactory';
-import { Character } from './Character/Character';
-import { Sprite } from './Graphics/Sprite';
-import { loadImage } from './Core/Types';
-import { AoEDamageSpell } from './Magic/Spells/AoEDamageSpell';
-import { Faction } from './Character/Character';
-import { SpellEffectFactory } from './Magic/Factories/SpellEffectFactory';
-import { DamageSpellCreator } from './Magic/Factories/Creators/DamageSpellCreator';
-import { AoESpellCreator } from './Magic/Factories/Creators/AoESpellCreator';
-import { DoTSpellCreator } from './Magic/Factories/Creators/DoTDamageSpell';
-import { ComboSpellCreator } from './Magic/Factories/Creators/ComboSpellCreator';
-import { CompositeSpellCreator } from './Magic/Factories/Creators/CompositeSpellCreator';
+import { GameContext } from "./Core/GameContext";
+import { DefaultGameConfig, type GameConfig } from "./Config/GameConfig";
+import { createGameServices } from "./Config/GameServices";
+import { createCharacterServices } from "./Config/CharacterServices";
+import { RaceRegistry } from "./Character/RaceRegistry";
+import { CharacterClassRegistry } from "./Character/CharacterClassRegistry";
+import { RaceType, ClassType } from "./Character/CharacterTypes";
+import { DefaultCharacterCreationStrategy } from "./Character/CharacterCreationStrategy";
+import { Maps } from "./Config/Maps";
+import SpellList from "./Data/SpellList";
+import type { SpellConfig } from "./Magic/SpellConfig";
 
-async function main() {
-    const response = await fetch('./data/spells.json');
+import {
+    humanRace,
+    elfRace,
+    goblinRace,
+    orcRace
+} from "./Data/Races";
 
-    if (!response.ok) throw Error('Spell load failed');
+import {
+    warriorClass,
+    mageClass
+} from "./Data/CharacterClasses";
 
-    const spells: SpellConfig[] = await response.json();
+import { Character } from "./Character/Character";
+import { ImageCache } from "./Graphics/ImageCache";
+import { CharacterSpriteConfigs } from "./Data/CharacterSpriteConfigs";
+import { SpriteFactory } from "./Graphics/SpriteFactory";
 
-    // const fireball = new MagicSpell("Fireball", 2, 10, 25);
-
-    const mageClass = new CharacterClass(
-        ClassType.MAGE,
-        { [StatType.INT]: 10, [StatType.VIT]: 5 },
-        [],
-        [AdvancedClassType.ARCHMAGE],
-    );
-
-    const rogueClass = new CharacterClass(
-        ClassType.ROGUE,
-        { [StatType.EVA]: 10 },
-        [],
-        [AdvancedClassType.ASSASSIN],
-    );
-
-    const elfRace = new Race(RaceType.ELF, {
-        [StatType.DEX]: 2,
-        [StatType.INT]: 3,
-    });
-
-    const goblinRace = new Race(RaceType.GOBLIN, {
-        [StatType.DEX]: 2,
-        [StatType.INT]: 3,
-    });
-
-    // const events = new GameEventBus();
-
-    // const castingSystem = new SpellCastingSystem(events);
-
-    // const spellFactory = new SpellFactory(
-    //     spellConfigs as SpellConfig[]
-    // );
-
-    const mageConfig = {
-        id: 'mage',
-        name: 'Merlin',
-        faction: Faction.Player,
-        maxHealth: 100,
-        maxMana: 30,
-        attack: 12,
-        defense: 4,
-        spells: ['fireball'],
-        race: elfRace,
-        startingClass: mageClass,
-        image: './images/player.png',
-    }
-
-    const clericConfig = {
-        id: 'cleric',
-        name: 'Freja',
-        faction: Faction.Player,
-        maxHealth: 100,
-        maxMana: 30,
-        attack: 12,
-        defense: 4,
-        spells: ['heal'],
-        race: elfRace,
-        startingClass: mageClass,
-        image: './images/player.png',
-    }
-
-    const goblinConfig = {
-        id: 'goblin',
-        name: 'Golga',
-        faction: Faction.Enemy,
-        maxHealth: 100,
-        maxMana: 30,
-        attack: 12,
-        defense: 4,
-        spells: ['heal'],
-        race: goblinRace,
-        startingClass: rogueClass,
-        image: './images/goblin.png',
-    }
-
-    let mageImage = await loadImage(mageConfig.image);
-    let goblinImage = await loadImage(goblinConfig.image);
-
-    // config, new Sprite(await loadImage(config.image), spawn.position), castingSystem
-    // const mage = new Character(mageConfig, new Sprite(await loadImage(mageConfig.image), {x: 5, y: 15}), castingSystem);
-    // const cleric = new Character(clericConfig, new Sprite(await loadImage(clericConfig.image), {x: 25, y: 25}), castingSystem);
-    // const goblin = new Character(goblinConfig, new Sprite(await loadImage(goblinConfig.image), {x: 35, y: 45}), castingSystem);
-
-    // mage.learnSpell(
-    //     spellFactory.createSpell("fireball")
-    // );
-
-    // cleric.learnSpell(
-    //     spellFactory.createSpell("heal")
-    // );
-
-    // mage.castSpell("fireball", [goblin]);
-
-    // cleric.castSpell("heal", [mage]);
-
-    // // Fails because Fireball is on cooldown.
-    // const result = mage.castSpell("fireball", [goblin]);
-
-    // if (!result.success) {
-    //     console.log(result.reason);
-    // }
-
-    // // Advance game time by three seconds.
-    // mage.update(3);
-
-    // // Fireball is available again.
-    // mage.castSpell("fireball", [goblin]);
-
-    // Every enemy within three world units of the goblin is automatically affected.
-    const meteor = new AoEDamageSpell(
-        {
-            id: "meteor",
-            name: "Meteor",
-            description: "Summons a meteor from the sky.",
-            manaCost: 35,
-            cooldown: 8
-        },
-        {
-            power: 50,
-            element: "fire",
-            radius: 3,
-            center: "target",
-            friendlyFire: false,
-            falloff: true
-        }
-    );
-
-    // mage.learnSpell(meteor);
-
-    // mage.castSpell("meteor", [goblin]);
-
-    // const inferno = new ComboDamageSpell(
-    //     {
-    //         id: "inferno",
-    //         name: "Inferno",
-    //         description: "Unleashes a powerful fire combo.",
-    //         manaCost: 30,
-    //         cooldown: 5
-    //     },
-    //     {
-    //         power: 60,
-    //         element: "fire",
-    //         combos: [
-    //             {
-    //                 sequence: [
-    //                     "fireball",
-    //                     "wind-slash"
-    //                 ],
-    //                 window: 5,
-    //                 multiplier: 2.0,
-    //                 bonusEffects: [
-    //                     new ApplyStatusEffect("burn", 5)
-    //                 ]
-    //             },
-    //             {
-    //                 sequence: [
-    //                     "fireball",
-    //                     "fireball"
-    //                 ],
-    //                 window: 8,
-    //                 multiplier: 1.5
-    //             }
-    //         ]
-    //     }
-    // );
-
-    // Casting the combo
-        // mage.castSpell("fireball", [goblin]);
-
-        // mage.castSpell("wind-slash", [goblin]);
-
-        // mage.castSpell("inferno", [goblin]);
-    
-
-    // A ground-targeted spell would instead be cast using:
-    // mage.castSpell("meteor-shower", [], {
-    //     x: 12,
-    //     y: 8
-    // });
-
-
-    // A caster-centered spell would simply be:
-    // mage.castSpell("frost-nova");
-
-    // Using AoE, Combo, and DoT Damage Spells
-    // const meteor = spellFactory.createSpell("meteor");
-    // const flameCombo = spellFactory.createSpell("flame-combo");
-    // const poison = spellFactory.createSpell("poison");
-
-    // mage.learnSpell(meteor);
-    // mage.learnSpell(flameCombo);
-    // mage.learnSpell(poison);
-
-    // mage.castSpell("meteor", [goblin]);
-    // mage.castSpell("flame-combo", [goblin]);
-    // mage.castSpell("poison", [goblin]);
-
-
-
-
-
-
-  // const hero = new Character("Aeris", elfRace, mageClass);
-
-  // const staff = new Equipment("Wizard Staff", EquipmentSlot.WEAPON, {
-  //     [StatType.INT]: 5
-  // });
-
-  // hero.equip(staff);
-
-  // const quest = new Quest("q1", "Defeat the Goblin King");
-  // hero.acceptQuest(quest);
-
-  // canvas: HTMLCanvasElement,
-  // mapUrl: string,
-  // configs: (CharacterConfig & { image: string })[],
-  // spells: SpellConfig[],
-  // playerId = "player",
-
-    const game = new GameContext(
-        spells as SpellConfig[]
-    );
-
-    const effectFactory = new SpellEffectFactory();
-
-    const spellFactory = new SpellFactory(
-        spells as SpellConfig[]
-    )
-        .register("damage", new DamageSpellCreator())
-        .register("aoe", new AoESpellCreator())
-        .register("dot", new DoTSpellCreator())
-        .register("combo", new ComboSpellCreator(effectFactory))
-        .register("composite", new CompositeSpellCreator(effectFactory));
-
-    const mageSprite = new Sprite(mageImage, { x: 5, y: 15 });
-    const goblinSprite = new Sprite(goblinImage, { x: 96, y: 32 });
-    const enemy = game.createCharacter(goblinConfig, goblinSprite);
-    const mage = game.createCharacter(mageConfig, mageSprite);
-    mage.learnSpell(
-        spellFactory.createSpell("fireball")
-    );
-
-    mage.learnSpell(
-        spellFactory.createSpell("meteor")
-    );
-
-    mage.learnSpell(
-        spellFactory.createSpell("poison")
-    );
-
-    mage.learnSpell(
-        spellFactory.createSpell("inferno")
-    );
-
-    mage.learnSpell(
-        spellFactory.createSpell("wind-slash")
-    );
-
-
-//   const game = await GameContext.create(
-//     document.querySelector('canvas')!,
-//     './maps/dungeon.json',
-//     [
-//       {
-//         id: 'player',
-//         name: 'Hero',
-//         faction: Faction.Player,
-//         maxHealth: 100,
-//         maxMana: 30,
-//         attack: 12,
-//         defense: 4,
-//         spells: ['fireball'],
-//         race: elfRace,
-//         startingClass: mageClass,
-//         image: './images/player.png',
-//       },
-//       {
-//         id: 'goblin',
-//         name: 'Goblin',
-//         faction: Faction.Enemy,
-//         maxHealth: 40,
-//         maxMana: 0,
-//         attack: 7,
-//         defense: 2,
-//         spells: [],
-//         race: goblinRace,
-//         startingClass: rogueClass,
-//         image: './images/goblin.png',
-//       },
-//     ],
-//     spells,
-//   );
-    game.eventBus.subscribe("spell:cast", event => {
-        console.log(
-            `${event.caster.name} casts ${event.spell.name}`
+async function main(): Promise<void> {
+    // ==================================================
+    // Canvas
+    // ==================================================
+    const canvas =
+        document.querySelector<HTMLCanvasElement>(
+            "#game"
         );
 
-        for (const target of event.targets) {
-            console.log(`Selected target: ${target.name}`);
+    if (!canvas) {
+        throw new Error(
+            "Game canvas not found."
+        );
+    }
+
+    const renderingContext = canvas.getContext("2d");
+
+    if (!renderingContext) {
+        throw new Error(
+            "Unable to create canvas rendering context."
+        );
+    }
+
+    renderingContext.imageSmoothingEnabled = false;
+
+    // ==================================================
+    // Game configuration
+    // ==================================================
+    const config: GameConfig = {
+        ...DefaultGameConfig,
+        viewportWidth: 960,
+        viewportHeight: 640,
+        initialMapId: "town",
+        playerId: "player",
+        debug: true
+    };
+
+    // ==================================================
+    // Image cache
+    // ==================================================
+    const imageCache = new ImageCache();
+
+    const spriteFactory = new SpriteFactory(
+        imageCache
+    );
+
+    for (const spriteConfig of CharacterSpriteConfigs) {
+        spriteFactory.register(spriteConfig);
+    }
+
+    // Keep the existing synchronous factory: all registered sprite
+    // images must be loaded before character creation begins.
+    await spriteFactory.preload();
+
+    // ==================================================
+    // Race registry
+    // ==================================================
+    const raceRegistry = new RaceRegistry()
+        .register(
+            RaceType.HUMAN,
+            humanRace
+        )
+        .register(
+            RaceType.ELF,
+            elfRace
+        )
+        .register(
+            RaceType.GOBLIN,
+            goblinRace
+        )
+        .register(
+            RaceType.ORC,
+            orcRace
+        );
+
+    // ==================================================
+    // Character class registry
+    // ==================================================
+    const classRegistry = new CharacterClassRegistry()
+        .register(
+            ClassType.WARRIOR,
+            warriorClass
+        )
+        .register(
+            ClassType.MAGE,
+            mageClass
+        );
+
+    // ==================================================
+    // Character creation strategy
+    // ==================================================
+    const defaultStrategy =
+        new DefaultCharacterCreationStrategy(
+            (request, context) => {
+                const spriteId = request.spriteId;
+
+                return new Character(
+                    {
+                        id: request.id,
+                        name: request.name,
+                        race: request.race,
+                        maxHealth: 50,
+                        maxMana: 10,
+                        attack: 10,
+                        defense: 8,
+                        spells: [],
+                        startingClass: request.characterClass,
+                        faction: request.faction,
+                        spriteId,
+                        initialPosition: { ...request.position },
+                        initialDirection: request.direction,
+                        movementDuration: 0.15
+                    },
+                    spriteFactory.create(spriteId),
+                    context.spellCastingSystem
+                );
+            }
+        );
+
+    // ==================================================
+    // Character services
+    // ==================================================
+    const characterServices =
+        createCharacterServices({
+            raceProvider: raceRegistry,
+            classProvider: classRegistry,
+            defaultStrategy
+        });
+
+    // ==================================================
+    // Game services
+    // ==================================================
+    const dependencies = createGameServices({
+        canvas,
+        config,
+        ...characterServices,
+
+        // ----------------------------------------------
+        // Initialize services requiring GameContext
+        // ----------------------------------------------
+        initialize(game) {
+            characterServices.initialize(game);
+        },
+
+        // ----------------------------------------------
+        // Character rendering
+        // ----------------------------------------------
+        drawCharacter(
+            context,
+            character,
+            x,
+            y
+        ) {
+            // Temporary fixed tile size.
+            // Eventually retrieve this from the active map.
+            const tileSize = 16;
+
+            context.save();
+            context.imageSmoothingEnabled = false;
+
+            character.sprite.render(
+                context,
+                x,
+                y,
+                tileSize
+            );
+
+            // ------------------------------------------
+            // Optional character name
+            // ------------------------------------------
+            if (config.debug) {
+                context.fillStyle = "#ffffff";
+                context.font = "10px monospace";
+                context.textAlign = "center";
+
+                context.fillText(
+                    character.name,
+                    x + tileSize / 2,
+                    y + tileSize -
+                        character.sprite.height - 4
+                );
+            }
+
+            context.restore();
+        },
+
+        // ----------------------------------------------
+        // Shared clock
+        // ----------------------------------------------
+        updateClock(game, deltaTime) {
+            game.clock.update(deltaTime);
         }
     });
-//   game.eventBus.subscribe('spell:cast', console.log);
-//   game.eventBus.subscribe('combat:damage', console.log);
 
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat) {return;}
 
-    // const enemy = game.world.characters.find((c) => c.id === 'goblin');
+    // ==================================================
+    // Create GameContext
+    // ==================================================
+    console.log("Initializing game context...");
+
+    const game = await GameContext.create(
+        config,
+        dependencies,
+        canvas,
+        SpellList as SpellConfig[],
+        Maps
+    );
+
+    // ==================================================
+    // Register events
+    // ==================================================
+    game.eventBus.subscribe(
+        "spell:cast",
+        event => {
+            console.log(
+                "Spell cast:",
+                event
+            );
+        }
+    );
+
+
+    // ==================================================
+    // Start game
+    // ==================================================
+    console.log("All startup assets loaded.");
+    console.log("Starting game...");
+
+    game.start();
     
-    
-    if (!enemy) {return;}
 
-    // if (e.key === 'a') {game.combatSystem.attack(game.player, enemy);}
+    // ==================================================
+    // Cleanup
+    // ==================================================
+    window.addEventListener(
+        "pagehide",
+        () => {
+            game.dispose();
+            imageCache.clear();
+        },
+        { once: true }
+    );
 
-    if (e.key === 'f') {
-        // void game.combatSystem.cast(game.player, 'fireball', enemy).catch(console.error);
+    // ==================================================
+    // Debug access
+    // ==================================================
+    if (config.debug) {
+        Object.assign(window, {
+            game,
+            imageCache
+        });
     }
-  });
 
-  game.engine.start();
+    console.table(
+        game.currentMap.objects.map(object => ({
+            id: object.id,
+            name: object.name,
+            type: object.type,
+            layer: object.layer,
+            x: object.x,
+            y: object.y
+        }))
+    );
+
+    console.table(
+        game.currentMap.getPlayerSpawns()
+    );
+
+    // game.teleport("outside-inn");
+    // game.teleport("outside-inn");
 }
 
-void main().catch(console.error);
+
+main().catch(error => {
+    console.error(
+        "Unable to initialize RPG:",
+        error
+    );
+});
+
+
+
+
+
+
+// import { GameContext } from "./Core/GameContext";
+// import { DefaultGameConfig, type GameConfig } from "./Config/GameConfig";
+// import { createGameServices } from "./Config/GameServices";
+// import { createCharacterServices } from "./Config/CharacterServices";
+// import { RaceRegistry } from "./Character/RaceRegistry";
+// import { CharacterClassRegistry } from "./Character/CharacterClassRegistry";
+// import { RaceType, ClassType } from "./Character/CharacterTypes";
+// import { DefaultCharacterCreationStrategy } from "./Character/CharacterCreationStrategy";
+// import { Maps } from "./Config/Maps";
+// import SpellList from "./Data/SpellList";
+// import type { SpellConfig } from "./Magic/SpellConfig";
+
+// import {
+//     humanRace,
+//     elfRace,
+//     goblinRace,
+//     orcRace
+// } from "./Data/Races";
+
+// import {
+//     warriorClass,
+//     mageClass
+// } from "./Data/CharacterClasses";
+
+// import { Character } from "./Character/Character";
+// import { ImageCache } from "./Graphics/ImageCache";
+// import { HeroSpriteConfig } from "./Data/Sprites";
+// import { SpriteFactory } from "./Graphics/SpriteFactory";
+
+// async function main(): Promise<void> {
+//     // ==================================================
+//     // Canvas
+//     // ==================================================
+//     const canvas =
+//         document.querySelector<HTMLCanvasElement>(
+//             "#game"
+//         );
+
+//     if (!canvas) {
+//         throw new Error(
+//             "Game canvas not found."
+//         );
+//     }
+
+//     const renderingContext = canvas.getContext("2d");
+
+//     if (!renderingContext) {
+//         throw new Error(
+//             "Unable to create canvas rendering context."
+//         );
+//     }
+
+//     renderingContext.imageSmoothingEnabled = false;
+
+//     // ==================================================
+//     // Game configuration
+//     // ==================================================
+//     const config: GameConfig = {
+//         ...DefaultGameConfig,
+//         viewportWidth: 960,
+//         viewportHeight: 640,
+//         initialMapId: "world",
+//         playerId: "player",
+//         debug: true
+//     };
+
+//     // ==================================================
+//     // Image cache
+//     // ==================================================
+//     const imageCache = new ImageCache();
+
+//     const spriteFactory = new SpriteFactory(
+//         imageCache
+//     );
+
+//     spriteFactory.register({
+//         ...HeroSpriteConfig,
+//         id: "player",
+//         src: "/images/walk_cycle.png"
+//     });
+
+//     await spriteFactory.preload();
+
+//     // Supporting different character spritesheets
+//     // Once you have additional sprite configurations, you can register them together.
+//     // spriteFactory
+//     //     .register(HeroSpriteConfig)
+//     //     .register(GoblinSpriteConfig)
+//     //     .register(OrcSpriteConfig)
+//     //     .register(VillagerSpriteConfig);
+
+//     // await spriteFactory.preload();
+
+//     // Then create sprites using their registered identifiers.
+//     // const heroSprite = spriteFactory.create("player");
+
+//     // const goblinSprite = spriteFactory.create("goblin");
+
+//     // const orcSprite = spriteFactory.create("orc");
+
+//     // const villagerSprite = spriteFactory.create("villager");
+
+//     // ==================================================
+//     // Preload graphical assets
+//     // ==================================================
+
+//     // console.log("Loading graphical assets...");
+
+//     // const heroSpritesheet = await imageCache.load(
+//     //     "/images/walk_cycle.png"
+//     // );
+
+//     // console.log("Spritesheet loaded:", {
+//     //     src: heroSpritesheet.src,
+//     //     width: heroSpritesheet.naturalWidth,
+//     //     height: heroSpritesheet.naturalHeight
+//     // });
+
+
+//     // ==================================================
+//     // Race registry
+//     // ==================================================
+//     const raceRegistry = new RaceRegistry()
+//         .register(
+//             RaceType.HUMAN,
+//             humanRace
+//         )
+//         .register(
+//             RaceType.ELF,
+//             elfRace
+//         )
+//         .register(
+//             RaceType.GOBLIN,
+//             goblinRace
+//         )
+//         .register(
+//             RaceType.ORC,
+//             orcRace
+//         );
+
+//     // ==================================================
+//     // Character class registry
+//     // ==================================================
+//     const classRegistry = new CharacterClassRegistry()
+//         .register(
+//             ClassType.WARRIOR,
+//             warriorClass
+//         )
+//         .register(
+//             ClassType.MAGE,
+//             mageClass
+//         );
+
+//     // ==================================================
+//     // Character creation strategy
+//     // ==================================================
+//     const defaultStrategy =
+//         new DefaultCharacterCreationStrategy(
+//             (request, context) => {
+//                 const spriteId = "player";
+
+//                 return new Character(
+//                     {
+//                         id: request.id,
+//                         name: request.name,
+//                         race: request.race,
+//                         maxHealth: 50,
+//                         maxMana: 10,
+//                         attack: 10,
+//                         defense: 8,
+//                         spells: [],
+//                         startingClass: request.characterClass,
+//                         faction: request.faction,
+//                         spriteId,
+//                         initialDirection: "down",
+//                         movementDuration: 0.15
+//                     },
+//                     spriteFactory.create(spriteId),
+//                     context.spellCastingSystem
+//                 );
+//             }
+//         );
+
+//     // ==================================================
+//     // Character services
+//     // ==================================================
+//     const characterServices =
+//         createCharacterServices({
+//             raceProvider: raceRegistry,
+//             classProvider: classRegistry,
+//             defaultStrategy
+//         });
+
+//     // ==================================================
+//     // Game services
+//     // ==================================================
+//     const dependencies = createGameServices({
+//         canvas,
+//         config,
+//         ...characterServices,
+
+//         // ----------------------------------------------
+//         // Initialize services requiring GameContext
+//         // ----------------------------------------------
+//         initialize(game) {
+//             characterServices.initialize(game);
+//         },
+
+//         // ----------------------------------------------
+//         // Character rendering
+//         // ----------------------------------------------
+//         drawCharacter(
+//             context,
+//             character,
+//             x,
+//             y
+//         ) {
+//             // Temporary fixed tile size.
+//             // Eventually retrieve this from the active map.
+//             const tileSize = 16;
+
+//             context.save();
+//             context.imageSmoothingEnabled = false;
+
+//             character.sprite.render(
+//                 context,
+//                 x,
+//                 y,
+//                 tileSize
+//             );
+
+//             // ------------------------------------------
+//             // Optional character name
+//             // ------------------------------------------
+//             if (config.debug) {
+//                 context.fillStyle = "#ffffff";
+//                 context.font = "10px monospace";
+//                 context.textAlign = "center";
+
+//                 context.fillText(
+//                     character.name,
+//                     x + tileSize / 2,
+//                     y + tileSize -
+//                         character.sprite.height - 4
+//                 );
+//             }
+
+//             context.restore();
+//         },
+
+//         // ----------------------------------------------
+//         // Shared clock
+//         // ----------------------------------------------
+//         updateClock(game, deltaTime) {
+//             game.clock.update(deltaTime);
+//         }
+//     });
+
+
+//     // ==================================================
+//     // Create GameContext
+//     // ==================================================
+//     console.log("Initializing game context...");
+
+//     const game = await GameContext.create(
+//         config,
+//         dependencies,
+//         canvas,
+//         SpellList as SpellConfig[],
+//         Maps
+//     );
+
+//     // ==================================================
+//     // Register events
+//     // ==================================================
+//     game.eventBus.subscribe(
+//         "spell:cast",
+//         event => {
+//             console.log(
+//                 "Spell cast:",
+//                 event
+//             );
+//         }
+//     );
+
+
+//     // ==================================================
+//     // Start game
+//     // ==================================================
+//     console.log("All startup assets loaded.");
+//     console.log("Starting game...");
+
+//     game.start();
+
+//     // ==================================================
+//     // Cleanup
+//     // ==================================================
+//     window.addEventListener(
+//         "pagehide",
+//         () => {
+//             game.dispose();
+//             imageCache.clear();
+//         },
+//         { once: true }
+//     );
+
+//     // ==================================================
+//     // Debug access
+//     // ==================================================
+//     if (config.debug) {
+//         Object.assign(window, {
+//             game,
+//             imageCache
+//         });
+//     }
+// }
+
+
+// main().catch(error => {
+//     console.error(
+//         "Unable to initialize RPG:",
+//         error
+//     );
+// });
+
+

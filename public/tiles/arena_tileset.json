@@ -1,0 +1,13 @@
+{
+    "type": "tileset",
+    "name": "arena_tileset",
+    "tilewidth": 16,
+    "tileheight": 16,
+    "tilecount": 64,
+    "columns": 8,
+    "image": "../images/tileset_arena.png",
+    "imagewidth": 128,
+    "imageheight": 128,
+    "margin": 0,
+    "spacing": 0
+}
