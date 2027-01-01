@@ -134,6 +134,33 @@ export const blacksmithConfig: CharacterDefinition = {
     spriteId: "villager"
 };
 
+export const innkeeperConfig: CharacterDefinition = {
+    ...villagerConfig,
+    id: "innkeeper",
+    name: "Innkeeper",
+    spriteId: "villager"
+};
+
+export const potionMasterConfig: CharacterDefinition = {
+    ...villagerConfig,
+    id: "potionmaster",
+    name: "Potion Master",
+    spriteId: "villager"
+};
+
+export const majorConfig: CharacterDefinition = {
+    ...villagerConfig,
+    id: "major",
+    name: "Major",
+    spriteId: "villager"
+};
+
+export const armsDealerConfig: CharacterDefinition = {
+    ...villagerConfig,
+    id: "arms",
+    name: "Arms Dealer",
+    spriteId: "villager"
+};
 
 // ======================================================
 // Character definition collection
@@ -147,7 +174,11 @@ export const CharacterDefinitions: readonly CharacterDefinition[] = [
         guardConfig,
         villagerConfig,
         blacksmithConfig,
-        farmerConfig
+        farmerConfig,
+        innkeeperConfig,
+        potionMasterConfig,
+        majorConfig,
+        armsDealerConfig
     ];
 
 

@@ -248,6 +248,19 @@ async function main(): Promise<void> {
         }
     );
 
+    game.worldEvents.register("dungeon-ambush", {
+        execute(context) {
+            const enemyGroup = context.properties.enemyGroup;
+
+            console.log(
+                "Spawn enemy group:",
+                enemyGroup
+            );
+
+            // Delegate to your future enemy spawn system.
+        }
+    });
+
 
     // ==================================================
     // Start game
@@ -257,7 +270,6 @@ async function main(): Promise<void> {
 
     game.start();
     
-
     // ==================================================
     // Cleanup
     // ==================================================

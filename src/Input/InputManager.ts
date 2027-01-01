@@ -46,23 +46,14 @@ export class InputManager implements ActionInput {
 
     private readonly gamepadBindings =
         new Map<InputAction, number>([
-
             ["confirm", 0],
-
             ["cancel", 1],
-
             ["attack", 2],
-
             ["interact", 3],
-
             ["menu", 9],
-
             ["moveUp", 12],
-
             ["moveDown", 13],
-
             ["moveLeft", 14],
-
             ["moveRight", 15]
         ]);
 

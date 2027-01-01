@@ -1,0 +1,30 @@
+[
+    {
+        "id": "investigate-ruins",
+        "name": "The Forgotten Ruins",
+        "description": "Investigate the old ruins outside town.",
+        "objectives": [
+            {
+                "id": "discover-ruins",
+                "type": "location",
+                "description": "Discover the ruins.",
+                "required": 1
+            },
+            {
+                "id": "defeat-goblins",
+                "type": "kill",
+                "target": "goblin",
+                "required": 5
+            },
+            {
+                "id": "return-to-innkeeper",
+                "type": "dialogue",
+                "required": 1
+            }
+        ],
+        "rewards": {
+            "experience": 250,
+            "gold": 100
+        }
+    }
+]

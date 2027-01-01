@@ -1,0 +1,34 @@
+{
+    "id": "innkeeper",
+    "startNode": "greeting",
+    "nodes": {
+        "greeting": {
+            "speaker": "innkeeper",
+            "text": "Welcome, traveler. What brings you here?",
+            "choices": [
+                {
+                    "text": "I need a room.",
+                    "next": "rent-room"
+                },
+                {
+                    "text": "Have you heard any rumors?",
+                    "next": "rumors"
+                },
+                {
+                    "text": "Goodbye.",
+                    "next": null
+                }
+            ]
+        },
+        "rent-room": {
+            "speaker": "innkeeper",
+            "text": "A room costs ten gold.",
+            "choices": []
+        },
+        "rumors": {
+            "speaker": "innkeeper",
+            "text": "Strange creatures have been seen near the old ruins.",
+            "choices": []
+        }
+    }
+}

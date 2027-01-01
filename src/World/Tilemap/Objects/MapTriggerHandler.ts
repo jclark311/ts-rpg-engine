@@ -5,8 +5,8 @@ export interface WorldPosition {
     y: number;
 }
 
-export interface MapTriggerHandler {
-    execute(
-        object: MapObject
-    ): void | Promise<void>;
-}
+// export interface MapTriggerHandler {
+//     execute(
+//         object: MapObject
+//     ): void | Promise<void>;
+// }
