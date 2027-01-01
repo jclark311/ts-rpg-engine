@@ -5,11 +5,13 @@ import type { SpellCastResult } from "../SpellCastResult";
 import type { SpellContext } from "../SpellContext";
 import type { SpellTargetingSystem } from "./SpellTargetingSystem";
 import type { Vector2 } from "../../Graphics/SpriteTypes";
+import type { SpellTargetingProvider } from "../../World/Targeting/SpellTargetingProvider";
 
 export class SpellCastingSystem {
     constructor(
         private readonly events: GameEventBus,
-        private readonly targeting: SpellTargetingSystem,
+        private readonly targeting: SpellTargetingProvider<Character>,
+        // private readonly targeting: SpellTargetingSystem,
         private readonly clock: GameClock
     ) {}
 

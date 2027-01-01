@@ -29,3 +29,19 @@
 | State	                | Casting, channeling and recovery      |
 | Dependency Injection	| Character receives its casting system |
 | Delegation	        | Character delegates casting mechanics |
+
+
+### Tilemap System Architecture
+
+| Design pattern	    | Implementation                            |
+| --------------------- | ----------------------------------------- |
+| Facade	            | TilemapSystem                             |
+| Flyweight	            | TileRegistry and TileDefinition           |
+| Strategy	            | Movement rules and pathfinding            |
+| Composite	            | AllMovementRules, AnyMovementRule         |
+| Command	            | Tile interaction actions                  |
+| Adapter	            | Spell and combat action integration       |
+| Observer / PubSub     | Shared GameEventBus                       |
+| Dependency Injection  | Subsystem constructors                    |
+| Combinator            | Sequence, Parallel, Conditional, Weighted |
+| Factory               | Existing combat and spell factories       |

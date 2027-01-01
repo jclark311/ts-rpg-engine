@@ -1,0 +1,42 @@
+[
+    {
+        "id": "player",
+        "name": "Hero",
+        "race": "human",
+        "characterClass": "warrior",
+        "faction": "player",
+        "spriteId": "hero",
+        "level": 1,
+        "spells": ["fireball"]
+    },
+    {
+        "id": "goblin",
+        "name": "Goblin",
+        "race": "goblin",
+        "characterClass": "warrior",
+        "faction": "enemy",
+        "spriteId": "goblin",
+        "level": 1,
+        "spells": []
+    },
+    {
+        "id": "orc",
+        "name": "Orc",
+        "race": "orc",
+        "characterClass": "warrior",
+        "faction": "enemy",
+        "spriteId": "orc",
+        "level": 3,
+        "spells": []
+    },
+    {
+        "id": "merchant",
+        "name": "Merchant",
+        "race": "human",
+        "characterClass": "merchant",
+        "faction": "neutral",
+        "spriteId": "merchant",
+        "level": 1,
+        "spells": []
+    }
+]

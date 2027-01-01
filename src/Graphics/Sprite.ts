@@ -1,66 +1,148 @@
-import type { Point, Direction } from '../Core/Types';
+import type {
+    SpriteConfig,
+    AnimationState
+} from "../Config/SpriteConfig";
+
+import { SpriteAnimator } from "./SpriteAnimator";
+import type { Direction } from "../Core/Types";
 
 export class Sprite {
-  readonly position: Point;
-  private destination: Point;
-  private elapsed = 0;
-  direction: Direction = 'down';
+    private readonly animator: SpriteAnimator;
 
-  constructor(
-    private image: HTMLImageElement,
-    start: Point,
-    private frameWidth = 16,
-    private frameHeight = 16,
-    private frames = 3,
-    private speed = 5,
-  ) {
-    this.position = { ...start };
-    this.destination = { ...start };
-  }
-  get moving() {
-    return this.position.x !== this.destination.x || this.position.y !== this.destination.y;
-  }
+    private direction: Direction = "down";
+    private state: AnimationState = "idle";
 
-  moveTo(p: Point) {
-    if (this.moving) return false;
-
-    const dx = p.x - this.position.x,
-      dy = p.y - this.position.y;
-
-    this.direction = dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
-
-    this.destination = { ...p };
-    this.elapsed = 0;
-    return true;
-  }
-
-  update(dt: number) {
-    if (!this.moving) {
-      this.elapsed = 0;
-      return;
+    public constructor(
+        private readonly image: HTMLImageElement,
+        private readonly config: SpriteConfig
+    ) {
+        this.animator = new SpriteAnimator(
+            config.animations,
+            config.defaultAnimation
+        );
     }
 
-    this.elapsed += dt;
-    for (const axis of ['x', 'y'] as const) {
-      const d = this.destination[axis] - this.position[axis];
-      this.position[axis] += Math.sign(d) * Math.min(Math.abs(d), dt * this.speed);
+    public get width(): number {
+        return this.config.frameWidth *
+            (this.config.scale ?? 1);
     }
-  }
 
-  render(ctx: CanvasRenderingContext2D, w: number, h: number) {
-    const row = ['down', 'left', 'right', 'up'].indexOf(this.direction);
-    const frame = this.moving ? Math.floor(this.elapsed * 10) % this.frames : 0;
+    public get height(): number {
+        return this.config.frameHeight *
+            (this.config.scale ?? 1);
+    }
 
-    ctx.drawImage(
-      this.image,
-      frame * this.frameWidth,
-      row * this.frameHeight,
-      this.frameWidth,
-      this.frameHeight,
-      this.position.x * w,
-      this.position.y * h,
-      w,
-      h,
-    );
-  }
+    public get facing(): Direction {
+        return this.direction;
+    }
+
+    public get animationName(): string {
+        return this.animator.animationName;
+    }
+
+    public get isAnimationFinished(): boolean {
+        return this.animator.isFinished;
+    }
+
+    public setDirection(direction: Direction): void {
+        this.direction = direction;
+        this.refreshAnimation();
+    }
+
+    public setState(state: AnimationState): void {
+        this.state = state;
+        this.refreshAnimation();
+    }
+
+    public setMovement(
+        moving: boolean,
+        direction: Direction = this.direction
+    ): void {
+        this.direction = direction;
+        this.state = moving ? "walk" : "idle";
+
+        this.refreshAnimation();
+    }
+
+    public play(
+        animation: string,
+        restart = false
+    ): void {
+        this.animator.play(animation, restart);
+    }
+
+    public hasAnimation(animation: string): boolean {
+        return this.animator.hasAnimation(animation);
+    }
+
+    public update(deltaTime: number): void {
+        this.animator.update(deltaTime);
+    }
+
+    public render(
+        context: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        tileSize: number
+    ): void {
+        const frame = this.animator.currentFrame;
+
+        const {
+            frameWidth,
+            frameHeight,
+            margin = 0,
+            spacing = 0,
+            offsetX = 0,
+            offsetY = 0
+        } = this.config;
+
+        const sourceX =
+            margin + frame.column * (frameWidth + spacing);
+
+        const sourceY =
+            margin + frame.row * (frameHeight + spacing);
+
+        // Center horizontally and align feet
+        // with the bottom of the tile.
+        const destinationX =
+            x + (tileSize - this.width) / 2 + offsetX;
+
+        const destinationY =
+            y + tileSize - this.height + offsetY;
+
+        context.drawImage(
+            this.image,
+
+            sourceX,
+            sourceY,
+            frameWidth,
+            frameHeight,
+
+            Math.round(destinationX),
+            Math.round(destinationY),
+            this.width,
+            this.height
+        );
+    }
+
+    private refreshAnimation(): void {
+        const directional =
+            `${this.state}.${this.direction}`;
+
+        const candidates = [
+            directional,
+            this.state,
+            `idle.${this.direction}`,
+            this.config.defaultAnimation
+        ];
+
+        for (const name of candidates) {
+            if (this.animator.hasAnimation(name)) {
+                this.animator.play(name);
+                return;
+            }
+        }
+    }
 }
+
+

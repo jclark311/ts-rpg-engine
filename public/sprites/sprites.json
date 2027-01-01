@@ -1,0 +1,34 @@
+[
+    {
+        "id": "hero",
+        "image": "/assets/sprites/player.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "animationSet": "humanoid",
+        "scale": 1
+    },
+    {
+        "id": "goblin",
+        "image": "/assets/sprites/goblin.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "animationSet": "humanoid",
+        "scale": 1
+    },
+    {
+        "id": "orc",
+        "image": "/assets/sprites/orc.png",
+        "frameWidth": 48,
+        "frameHeight": 48,
+        "animationSet": "humanoid",
+        "scale": 1
+    },
+    {
+        "id": "merchant",
+        "image": "/assets/sprites/merchant.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "animationSet": "humanoid",
+        "scale": 1
+    }
+]
