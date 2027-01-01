@@ -239,7 +239,38 @@ export function createGameServices<TCharacterDefinition, TCharacterConfig>(
         ui: uiManager,
         states: stateMachine,
         movement: movementSystem,
+        dialogueTriggers: {
+            start(request) {
+                console.log(
+                    "Dialogue requested:",
+                    request
+                );
 
+                return false;
+            }
+        },
+        questTriggers: {
+            execute(request) {
+                console.log(
+                    "Quest action requested:",
+                    request
+                );
+
+                return false;
+            }
+        },
+
+        trapTriggers: {
+            activate(request, object) {
+                console.log(
+                    "Trap activated:",
+                    request,
+                    object
+                );
+
+                return false;
+            }
+        },
         configureSpells,
         updateClock: options.updateClock,
         updateSpells: options.updateSpells,

@@ -854,8 +854,8 @@
                     "name": "goblin-1",
                     "type": "CharacterSpawn",
                     "point": true,
-                    "x": 0,
-                    "y": 0,
+                    "x": 50,
+                    "y": 1500,
                     "width": 0,
                     "height": 0,
                     "rotation": 0,
@@ -883,17 +883,17 @@
                         {
                             "name": "characterId",
                             "type": "string",
-                            "value": "goblin"
+                            "value": "major"
                         }
                     ]
                 },
                 {
                     "id": 4,
-                    "name": "in-keeper",
+                    "name": "inkeeper",
                     "type": "CharacterSpawn",
                     "point": true,
-                    "x": 235,
-                    "y": 223,
+                    "x": 100,
+                    "y": 200,
                     "width": 0,
                     "height": 0,
                     "rotation": 0,
@@ -902,7 +902,12 @@
                         {
                             "name": "characterId",
                             "type": "string",
-                            "value": "goblin"
+                            "value": "innkeeper"
+                        },
+                        {
+                            "name": "direction",
+                            "type": "string",
+                            "value": "down"
                         }
                     ]
                 },
@@ -922,6 +927,11 @@
                             "name": "characterId",
                             "type": "string",
                             "value": "blacksmith"
+                        },
+                        {
+                            "name": "direction",
+                            "type": "string",
+                            "value": "down"
                         }
                     ]
                 },
@@ -930,8 +940,8 @@
                     "name": "potion-master",
                     "type": "CharacterSpawn",
                     "point": true,
-                    "x": 16,
-                    "y": 42,
+                    "x": 560,
+                    "y": 380,
                     "width": 0,
                     "height": 0,
                     "rotation": 0,
@@ -940,13 +950,18 @@
                         {
                             "name": "characterId",
                             "type": "string",
-                            "value": "goblin"
+                            "value": "potionmaster"
+                        },
+                        {
+                            "name": "direction",
+                            "type": "string",
+                            "value": "down"
                         }
                     ]
                 },
                 {
                     "id": 7,
-                    "name": "villager-1",
+                    "name": "arms-dealer",
                     "type": "CharacterSpawn",
                     "point": true,
                     "x": 50,
@@ -959,7 +974,12 @@
                         {
                             "name": "characterId",
                             "type": "string",
-                            "value": "goblin"
+                            "value": "arms"
+                        },
+                        {
+                            "name": "direction",
+                            "type": "string",
+                            "value": "down"
                         }
                     ]
         
@@ -1067,6 +1087,148 @@
                             "name": "activation",
                             "type": "string",
                             "value": "enter"
+                        }
+                    ]
+                },
+                {
+                    "id": 51,
+                    "name": "talk-to-innkeeper",
+                    "type": "Dialogue",
+                    "point": true,
+                    "x": 100,
+                    "y": 210,
+                    "width": 0,
+                    "height": 0,
+                    "properties": [
+                        {
+                            "name": "dialogueId",
+                            "type": "string",
+                            "value": "innkeeper"
+                        },
+                        {
+                            "name": "speakerId",
+                            "type": "string",
+                            "value": "innkeeper"
+                        },
+                        {
+                            "name": "startNode",
+                            "type": "string",
+                            "value": "greeting"
+                        },
+                        {
+                            "name": "activation",
+                            "type": "string",
+                            "value": "interact"
+                        }
+                    ]
+                },
+                {
+                    "id": 50,
+                    "name": "dungeon-ambush",
+                    "type": "Event",
+                    "x": 180,
+                    "y": 1690,
+                    "width": 48,
+                    "height": 32,
+                    "rotation": 0,
+                    "properties": [
+                        {
+                            "name": "eventId",
+                            "type": "string",
+                            "value": "dungeon-ambush"
+                        },
+                        {
+                            "name": "enemyGroup",
+                            "type": "string",
+                            "value": "goblin-patrol"
+                        },
+                        {
+                            "name": "once",
+                            "type": "bool",
+                            "value": true
+                        }
+                    ]
+                },
+                
+                {
+                    "id": 52,
+                    "name": "discover-ruins",
+                    "type": "Quest",
+                    "x": 160,
+                    "y": 1690,
+                    "width": 64,
+                    "height": 64,
+                    "properties": [
+                        {
+                            "name": "questId",
+                            "type": "string",
+                            "value": "investigate-ruins"
+                        },
+                        {
+                            "name": "action",
+                            "type": "string",
+                            "value": "advance"
+                        },
+                        {
+                            "name": "objectiveId",
+                            "type": "string",
+                            "value": "discover-ruins"
+                        },
+                        {
+                            "name": "activation",
+                            "type": "string",
+                            "value": "enter"
+                        },
+                        {
+                            "name": "once",
+                            "type": "bool",
+                            "value": true
+                        }
+                    ]
+                },
+                {
+                    "id": 53,
+                    "name": "poison-spike-trap",
+                    "type": "Trap",
+                    "x": 120,
+                    "y": 1690,
+                    "width": 16,
+                    "height": 16,
+                    "properties": [
+                        {
+                            "name": "trapId",
+                            "type": "string",
+                            "value": "poison-spikes"
+                        },
+                        {
+                            "name": "damage",
+                            "type": "int",
+                            "value": 15
+                        },
+                        {
+                            "name": "damageType",
+                            "type": "string",
+                            "value": "physical"
+                        },
+                        {
+                            "name": "statusEffectId",
+                            "type": "string",
+                            "value": "poison"
+                        },
+                        {
+                            "name": "duration",
+                            "type": "float",
+                            "value": 5
+                        },
+                        {
+                            "name": "cooldown",
+                            "type": "float",
+                            "value": 3
+                        },
+                        {
+                            "name": "once",
+                            "type": "bool",
+                            "value": false
                         }
                     ]
                 }

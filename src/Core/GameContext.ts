@@ -32,19 +32,18 @@ import { MapTriggerSystem } from '../World/Triggers/MapTriggerSystem';
 //     MapTriggerSystem
 // } from "../World/Tilemap/Objects/MapTriggerSystem";
 
-import {
-    MapTransitionHandler
-} from "../World/Tilemap/Objects/MapTransitionHandler";
+import { MapTransitionHandler } from "../World/Tilemap/Objects/MapTransitionHandler";
 import { RaceType, ClassType } from '../Character/CharacterTypes';
 import { Race } from '../Character/Race';
 import { CharacterClass } from '../Character/CharacterClass';
-import {
-    FogOfWarRenderer
-} from "../Graphics/FogOfWar/FogOfWarRenderer";
+import { FogOfWarRenderer } from "../Graphics/FogOfWar/FogOfWarRenderer";
 import { CameraZoomMode } from '../World/Rendering/CameraZoomMode';
-import {
-    TeleportHandler
-} from "../World/Tilemap/Objects/TeleportHandler";
+import { TeleportHandler } from "../World/Tilemap/Objects/TeleportHandler";
+import { WorldEventRegistry } from "../Events/WorldEventRegistry";
+import { EventTriggerHandler } from "../World/Tilemap/Objects/EventTriggerHandler";
+import { DialogueTriggerHandler } from "../World/Tilemap/Objects/DialogueTriggerHandler";
+import { QuestTriggerHandler } from "../World/Tilemap/Objects/QuestTriggerHandler";
+import { TrapTriggerHandler } from "../World/Tilemap/Objects/TrapTriggerHandler";
 
 export class GameContext {
     // --------------------------------------------------
@@ -58,6 +57,7 @@ export class GameContext {
     private readonly characterRegistry = new Map<string, Character>();
     private readonly raceRegistry = new Map<RaceType, Race>();
     private readonly classRegistry = new Map<ClassType, CharacterClass>();
+    public readonly worldEvents = new WorldEventRegistry();
 
     // --------------------------------------------------
     // Tilemap
@@ -272,14 +272,49 @@ export class GameContext {
             new TeleportHandler(this)
         );
 
+        this.mapTriggerSystem.register(
+            "Event",
+            new EventTriggerHandler(this.worldEvents)
+        );
+
+        this.mapTriggerSystem.register(
+            "Dialogue",
+            new DialogueTriggerHandler(
+                dependencies.dialogueTriggers
+            )
+        );
+
+        this.mapTriggerSystem.register(
+            "Quest",
+            new QuestTriggerHandler(
+                dependencies.questTriggers
+            )
+        );
+
+        this.mapTriggerSystem.register(
+            "Trap",
+            new TrapTriggerHandler(
+                dependencies.trapTriggers
+            )
+        );
+
         // ==============================================
         // 11. Map triggers
         // ==============================================
+
         // this.mapTriggerSystem = new MapTriggerSystem();
+
+        // const transitionHandler =
+        //     new MapTransitionHandler(this);
+
+        // this.mapTriggerSystem.register(
+        //     "EntryPoint",
+        //     transitionHandler
+        // );
 
         // this.mapTriggerSystem.register(
         //     "MapTransition",
-        //     new MapTransitionHandler(this)
+        //     transitionHandler
         // );
 
         // this.mapTriggerSystem.register(
@@ -874,29 +909,67 @@ export class GameContext {
 
         const map = this.currentMap;
 
-        const position = this.dependencies.characterWorld
-            .getWorldPosition(
-                this.player,
-                map
-            );
+        const position =
+            this.dependencies.characterWorld
+                .getWorldPosition(
+                    this.player,
+                    map
+                );
 
         this.triggerUpdatePending = true;
 
         void this.mapTriggerSystem.update(
             map,
             position,
-            this.input.wasPressed("interact")
+            this.input.wasPressed("interact"),
+            this.elapsedTime
         )
         .catch(error => {
+
             console.error(
                 "Map trigger failed:",
                 error
             );
         })
         .finally(() => {
+
             this.triggerUpdatePending = false;
         });
     }
+    // private updateMapTriggers(): void {
+    //     if (
+    //         this.triggerUpdatePending ||
+    //         this.transitioning ||
+    //         this.player.isMoving
+    //     ) {
+    //         return;
+    //     }
+
+    //     const map = this.currentMap;
+
+    //     const position = this.dependencies.characterWorld
+    //         .getWorldPosition(
+    //             this.player,
+    //             map
+    //         );
+
+    //     this.triggerUpdatePending = true;
+
+    //     void this.mapTriggerSystem.update(
+    //         map,
+    //         position,
+    //         this.input.wasPressed("interact")
+    //     )
+    //     .catch(error => {
+    //         console.error(
+    //             "Map trigger failed:",
+    //             error
+    //         );
+    //     })
+    //     .finally(() => {
+    //         this.triggerUpdatePending = false;
+    //     });
+    // }
 
     // --------------------------------------------------
     // Camera updates

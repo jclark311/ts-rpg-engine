@@ -10,6 +10,9 @@ import type { NavigationGrid } from "../World/Tilemap/Collision/NavigationGrid";
 import type { InputAction } from "../Input/InputManager";
 import type { CameraZoomMode } from "../World/Rendering/CameraZoomMode";
 import type { ActionInput } from "../Input/InputManager";
+import type { DialogueTriggerService } from "../World/Tilemap/Objects/DialogueTriggerHandler";
+import type { QuestTriggerService } from "../World/Tilemap/Objects/QuestTriggerHandler";
+import type { TrapTriggerService } from "../World/Tilemap/Objects/TrapTriggerHandler";
 
 export interface Updatable {
     update(deltaTime: number): void;
@@ -138,6 +141,9 @@ export interface WorldMovementSystem {
 export interface GameDependencies {
     characterProvider: MapCharacterProvider<Character>;
     characterWorld: CharacterWorldAdapter;
+    dialogueTriggers: DialogueTriggerService;
+    questTriggers: QuestTriggerService;
+    trapTriggers: TrapTriggerService;
     // input: GameInput;
     input: ActionInput;
     camera: GameCamera;
