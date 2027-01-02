@@ -28,10 +28,6 @@ import type { GameEvents } from '../Events/GameEvents';
 
 // Triggers
 import { MapTriggerSystem } from '../World/Triggers/MapTriggerSystem';
-// import {
-//     MapTriggerSystem
-// } from "../World/Tilemap/Objects/MapTriggerSystem";
-
 import { MapTransitionHandler } from "../World/Tilemap/Objects/MapTransitionHandler";
 import { RaceType, ClassType } from '../Character/CharacterTypes';
 import { Race } from '../Character/Race';
@@ -44,6 +40,14 @@ import { EventTriggerHandler } from "../World/Tilemap/Objects/EventTriggerHandle
 import { DialogueTriggerHandler } from "../World/Tilemap/Objects/DialogueTriggerHandler";
 import { QuestTriggerHandler } from "../World/Tilemap/Objects/QuestTriggerHandler";
 import { TrapTriggerHandler } from "../World/Tilemap/Objects/TrapTriggerHandler";
+import { DialogueRegistry } from '../Dialogue/DialogueRegistry';
+import { DialogueSystem } from '../Dialogue/DialogueSystem';
+import { DialogueRenderer } from '../Dialogue/DialogueRenderer';
+import { MerchantRegistry } from '../Merchant/MerchantRegistry';
+import { MerchantSystem } from '../Merchant/MerchantSystem';
+import { MerchantRenderer } from '../Merchant/MerchantRenderer';
+import { CharacterMerchantCustomer } from '../Merchant/CharacterMerchantCustomer';
+import { createWalletCommerceBindings } from '../Merchant/CharacterMerchantCustomer';
 
 export class GameContext {
     // --------------------------------------------------
@@ -74,6 +78,16 @@ export class GameContext {
         "dungeon",
         "cave"
     ]);
+
+    // --------------------------------------------------
+    // Dialogue
+    // --------------------------------------------------
+    public readonly dialogueRegistry = new DialogueRegistry();
+    public readonly dialogueSystem: DialogueSystem;
+    public readonly dialogueRenderer: DialogueRenderer;
+    public readonly merchantRegistry = new MerchantRegistry();
+    public readonly merchantSystem: MerchantSystem;
+    public readonly merchantRenderer: MerchantRenderer;
 
     // --------------------------------------------------
     // Spells
@@ -130,6 +144,66 @@ export class GameContext {
         this.canvas.width = config.viewportWidth;
         this.canvas.height = config.viewportHeight;
         this.renderingContext.imageSmoothingEnabled = false;
+
+        this.merchantRenderer = new MerchantRenderer(
+            this.renderingContext
+        );
+
+        const merchantCustomer =
+            new CharacterMerchantCustomer(
+                () => this.player,
+                this.dependencies.merchantCommerce
+            );
+
+        this.merchantSystem = new MerchantSystem(
+            this.merchantRegistry,
+            merchantCustomer,
+            event => {
+                console.log("Merchant transaction:", event);
+            }
+        );
+
+        this.dialogueRenderer = new DialogueRenderer(
+            this.renderingContext
+        );
+
+        this.dialogueSystem = new DialogueSystem(
+            this.dialogueRegistry,
+            {
+                charactersPerSecond: 45,
+
+                paginate: text =>
+                    this.dialogueRenderer.paginate(text),
+
+                merchant: this.merchantSystem,
+
+                onEvent: event => {
+                    if (event.type === "action") {
+                        console.log("Dialogue action:", event);
+                    }
+                }
+            }
+        );
+
+        // this.dialogueSystem = new DialogueSystem(
+        //     this.dialogueRegistry,
+        //     {
+        //         charactersPerSecond: 45,
+        //         paginate: text =>
+        //             this.dialogueRenderer.paginate(text),
+
+        //         onEvent: event => {
+        //             if (event.type === "action") {
+        //                 console.log(
+        //                     "Dialogue action:",
+        //                     event.action
+        //                 );
+        //             }
+        //         }
+        //     }
+        // );
+
+        
 
         // ==============================================
         // 2. Core services
@@ -298,6 +372,13 @@ export class GameContext {
             )
         );
 
+        this.mapTriggerSystem.register(
+            "Dialogue",
+            new DialogueTriggerHandler(
+                this.dialogueSystem
+            )
+        );
+
         // ==============================================
         // 11. Map triggers
         // ==============================================
@@ -460,6 +541,46 @@ export class GameContext {
 
         // Initialize shared gameplay services.
         this.dependencies.initialize?.(this);
+
+        // await this.dialogueRegistry.load(
+        //     "/dialogue/innkeeper.json"
+        // );
+
+        await this.merchantRegistry.load(
+            "/merchants/town-merchants.json"
+        );
+
+        const definitions = await Promise.all(
+            [
+                "innkeeper",
+                "blacksmith",
+                "arms",
+                "potionmaster"
+            ].map(id =>
+                this.dialogueRegistry.load(
+                    `/dialogue/${id}.json`
+                )
+            )
+        );
+
+        for (const definition of definitions) {
+            this.merchantRegistry.validateDialogue(
+                definition
+            );
+        }
+
+        // As you add more NPCs, you can load their dialogue files together:
+        // await Promise.all([
+        //     this.dialogueRegistry.load(
+        //         "/dialogue/innkeeper.json"
+        //     ),
+        //     this.dialogueRegistry.load(
+        //         "/dialogue/blacksmith.json"
+        //     ),
+        //     this.dialogueRegistry.load(
+        //         "/dialogue/villager.json"
+        //     )
+        // ]);
 
         // Read the player entry before activating the initial map.
         const initialMap = await this.mapManager.load(
@@ -750,6 +871,15 @@ export class GameContext {
             return;
         }
 
+        if (this.dialogueSystem.isActive) {
+            this.dialogueSystem.update(
+                deltaTime,
+                this.input
+            );
+
+            return;
+        }
+
         // ==============================================
         // Game state
         // ==============================================
@@ -901,8 +1031,7 @@ export class GameContext {
     private updateMapTriggers(): void {
         if (
             this.triggerUpdatePending ||
-            this.transitioning ||
-            this.player.isMoving
+            this.dialogueSystem.isActive
         ) {
             return;
         }
@@ -916,26 +1045,67 @@ export class GameContext {
                     map
                 );
 
+        const interactPressed =
+            this.input.wasPressed("interact");
+
         this.triggerUpdatePending = true;
 
-        void this.mapTriggerSystem.update(
-            map,
-            position,
-            this.input.wasPressed("interact"),
-            this.elapsedTime
-        )
-        .catch(error => {
-
-            console.error(
-                "Map trigger failed:",
-                error
-            );
-        })
-        .finally(() => {
-
-            this.triggerUpdatePending = false;
-        });
+        void this.mapTriggerSystem
+            .update(
+                map,
+                position,
+                interactPressed
+            )
+            .catch(error => {
+                console.error(
+                    "Map trigger failed:",
+                    error
+                );
+            })
+            .finally(() => {
+                this.triggerUpdatePending = false;
+            });
     }
+
+    // private updateMapTriggers(): void {
+    //     if (
+    //         this.triggerUpdatePending ||
+    //         this.transitioning ||
+    //         this.player.isMoving
+    //     ) {
+    //         return;
+    //     }
+
+    //     const map = this.currentMap;
+
+    //     const position =
+    //         this.dependencies.characterWorld
+    //             .getWorldPosition(
+    //                 this.player,
+    //                 map
+    //             );
+
+    //     this.triggerUpdatePending = true;
+
+    //     void this.mapTriggerSystem.update(
+    //         map,
+    //         position,
+    //         this.input.wasPressed("interact"),
+    //         this.elapsedTime
+    //     )
+    //     .catch(error => {
+
+    //         console.error(
+    //             "Map trigger failed:",
+    //             error
+    //         );
+    //     })
+    //     .finally(() => {
+
+    //         this.triggerUpdatePending = false;
+    //     });
+    // }
+
     // private updateMapTriggers(): void {
     //     if (
     //         this.triggerUpdatePending ||
@@ -1104,6 +1274,14 @@ export class GameContext {
             if (this.config.debug) {
                 this.renderTilemapDebug();
             }
+
+            this.dialogueRenderer.render(
+                this.dialogueSystem.view
+            );
+
+            this.merchantRenderer.render(
+                this.merchantSystem.view
+            );
 
         } finally {
             context.restore();

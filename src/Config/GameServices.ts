@@ -37,6 +37,7 @@ import { RPGWorldMovementSystem } from "../World/Movement/WorldMovementSystem";
 import { configureSpells } from "./ConfigureSpells";
 import type { ActionInput } from "../Input/InputManager";
 import { CameraZoomMode } from "../World/Rendering/CameraZoomMode";
+import type { CharacterCommerceBindings } from "../Merchant/CharacterMerchantCustomer";
 
 // ======================================================
 // Service configuration
@@ -48,6 +49,7 @@ export interface GameServiceOptions<
 > {
     readonly canvas: HTMLCanvasElement;
     readonly config: GameConfig;
+    merchantCommerce: CharacterCommerceBindings<Character>;
 
     readonly characterRegistry:
         CharacterDefinitionProvider<
@@ -236,6 +238,7 @@ export function createGameServices<TCharacterDefinition, TCharacterConfig>(
         input: inputManager,
         camera,
         characterRenderer,
+        merchantCommerce: options.merchantCommerce,
         ui: uiManager,
         states: stateMachine,
         movement: movementSystem,

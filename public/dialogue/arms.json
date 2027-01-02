@@ -1,0 +1,42 @@
+{
+    "id": "arms",
+    "startNode": "greeting",
+    "defaultSpeakerId": "arms",
+    "speakers": {
+        "arms": "Arms Dealer"
+    },
+    "nodes": {
+        "greeting": {
+            "text": "I have weapons, shields and armor for every traveler.",
+            "choices": [
+                {
+                    "id": "buy",
+                    "text": "Show me your wares.",
+                    "next": "greeting",
+                    "merchant": {
+                        "shopId": "town-arms",
+                        "mode": "buy"
+                    }
+                },
+                {
+                    "id": "sell",
+                    "text": "I have items to sell.",
+                    "next": "greeting",
+                    "merchant": {
+                        "shopId": "town-arms",
+                        "mode": "sell"
+                    }
+                },
+                {
+                    "id": "leave",
+                    "text": "Goodbye.",
+                    "next": "farewell"
+                }
+            ]
+        },
+        "farewell": {
+            "text": "Safe travels.",
+            "next": null
+        }
+    }
+}

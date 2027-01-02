@@ -1,0 +1,175 @@
+{
+    "items": [
+        {
+            "id": "iron-sword",
+            "name": "Iron Sword",
+            "category": "weapon",
+            "description": "A dependable one-handed blade."
+        },
+        {
+            "id": "iron-axe",
+            "name": "Iron Axe",
+            "category": "weapon",
+            "description": "A sturdy weapon for heavy strikes."
+        },
+        {
+            "id": "wooden-shield",
+            "name": "Wooden Shield",
+            "category": "armor",
+            "description": "A basic shield for blocking attacks."
+        },
+        {
+            "id": "leather-armor",
+            "name": "Leather Armor",
+            "category": "armor",
+            "description": "Light protection for travelers."
+        },
+        {
+            "id": "chainmail",
+            "name": "Chainmail",
+            "category": "armor",
+            "description": "Interlocking rings provide stronger protection."
+        },
+        {
+            "id": "health-potion",
+            "name": "Health Potion",
+            "category": "consumable",
+            "description": "Restores health when used from your inventory."
+        },
+        {
+            "id": "mana-potion",
+            "name": "Mana Potion",
+            "category": "consumable",
+            "description": "Restores mana when used from your inventory."
+        },
+        {
+            "id": "antidote",
+            "name": "Antidote",
+            "category": "consumable",
+            "description": "A tonic used to remove poison."
+        },
+        {
+            "id": "bread",
+            "name": "Bread",
+            "category": "consumable",
+            "description": "Simple provisions for the road."
+        },
+        {
+            "id": "iron-ore",
+            "name": "Iron Ore",
+            "category": "material",
+            "description": "Raw material for forging equipment."
+        }
+    ],
+    "merchants": [
+        {
+            "id": "town-inn",
+            "name": "Town Inn",
+            "offers": [
+                {
+                    "itemId": "bread",
+                    "buyPrice": 3,
+                    "stock": 12
+                },
+                {
+                    "itemId": "health-potion",
+                    "buyPrice": 18,
+                    "stock": 4
+                }
+            ],
+            "services": [
+                {
+                    "id": "overnight-stay",
+                    "name": "Rest for the night",
+                    "kind": "rest",
+                    "description": "Recover to maximum health and mana. Does not revive fallen characters.",
+                    "price": 12
+                }
+            ]
+        },
+        {
+            "id": "town-blacksmith",
+            "name": "Blacksmith",
+            "offers": [
+                {
+                    "itemId": "iron-sword",
+                    "buyPrice": 45,
+                    "sellPrice": 22,
+                    "stock": 3
+                },
+                {
+                    "itemId": "iron-axe",
+                    "buyPrice": 55,
+                    "sellPrice": 27,
+                    "stock": 2
+                },
+                {
+                    "itemId": "iron-ore",
+                    "buyPrice": 8,
+                    "sellPrice": 4,
+                    "stock": null
+                }
+            ]
+        },
+        {
+            "id": "town-arms",
+            "name": "Arms & Armor",
+            "offers": [
+                {
+                    "itemId": "iron-sword",
+                    "buyPrice": 48,
+                    "sellPrice": 24,
+                    "stock": 2
+                },
+                {
+                    "itemId": "wooden-shield",
+                    "buyPrice": 24,
+                    "sellPrice": 12,
+                    "stock": 4
+                },
+                {
+                    "itemId": "leather-armor",
+                    "buyPrice": 40,
+                    "sellPrice": 20,
+                    "stock": 3
+                },
+                {
+                    "itemId": "chainmail",
+                    "buyPrice": 95,
+                    "sellPrice": 47,
+                    "stock": 1
+                }
+            ]
+        },
+        {
+            "id": "town-items",
+            "name": "Potion & Item Shop",
+            "offers": [
+                {
+                    "itemId": "health-potion",
+                    "buyPrice": 15,
+                    "sellPrice": 7,
+                    "stock": 8
+                },
+                {
+                    "itemId": "mana-potion",
+                    "buyPrice": 18,
+                    "sellPrice": 9,
+                    "stock": 8
+                },
+                {
+                    "itemId": "antidote",
+                    "buyPrice": 10,
+                    "sellPrice": 5,
+                    "stock": 6
+                },
+                {
+                    "itemId": "bread",
+                    "buyPrice": 3,
+                    "sellPrice": 1,
+                    "stock": null
+                }
+            ]
+        }
+    ]
+}

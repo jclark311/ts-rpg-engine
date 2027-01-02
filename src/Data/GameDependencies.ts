@@ -13,6 +13,7 @@ import type { ActionInput } from "../Input/InputManager";
 import type { DialogueTriggerService } from "../World/Tilemap/Objects/DialogueTriggerHandler";
 import type { QuestTriggerService } from "../World/Tilemap/Objects/QuestTriggerHandler";
 import type { TrapTriggerService } from "../World/Tilemap/Objects/TrapTriggerHandler";
+import type { CharacterCommerceBindings } from "../Merchant/CharacterMerchantCustomer";
 
 export interface Updatable {
     update(deltaTime: number): void;
@@ -102,7 +103,6 @@ export interface GameStateController extends Updatable {
 }
 
 export interface CharacterWorldAdapter {
-
     getId(character: Character): string;
 
     getTilePosition(
@@ -144,6 +144,7 @@ export interface GameDependencies {
     dialogueTriggers: DialogueTriggerService;
     questTriggers: QuestTriggerService;
     trapTriggers: TrapTriggerService;
+    merchantCommerce: CharacterCommerceBindings<Character>;
     // input: GameInput;
     input: ActionInput;
     camera: GameCamera;

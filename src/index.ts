@@ -26,6 +26,7 @@ import { Character } from "./Character/Character";
 import { ImageCache } from "./Graphics/ImageCache";
 import { CharacterSpriteConfigs } from "./Data/CharacterSpriteConfigs";
 import { SpriteFactory } from "./Graphics/SpriteFactory";
+import { createWalletCommerceBindings } from "./Merchant/CharacterMerchantCustomer";
 
 async function main(): Promise<void> {
     // ==================================================
@@ -159,10 +160,24 @@ async function main(): Promise<void> {
     // ==================================================
     // Game services
     // ==================================================
+    const inventoryCommerce = {
+        sellableQuantity(c: any, id: any) { return Math.max(0,(c.inventory.get(id)??0)-(c.equipped.get(id)??0));},
+        tryAdd(c: any, id: any, count: any) {
+            const total=[...c.inventory.values()].reduce((a,b)=>a+b,0);
+            if(total+count>c.capacity) return false;
+            c.inventory.set(id,(c.inventory.get(id)??0)+count); return true;
+        },
+        tryRemove(c: any, id: any, count: any){
+            if (inventoryCommerce.sellableQuantity(c, id)<count) return false;
+            c.inventory.set(id,(c.inventory.get(id)??0)-count);return true;
+        }
+    };
+
     const dependencies = createGameServices({
         canvas,
         config,
         ...characterServices,
+        merchantCommerce: createWalletCommerceBindings<Character>(inventoryCommerce),
 
         // ----------------------------------------------
         // Initialize services requiring GameContext
