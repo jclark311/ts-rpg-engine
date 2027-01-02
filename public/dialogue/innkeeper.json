@@ -1,34 +1,106 @@
 {
     "id": "innkeeper",
     "startNode": "greeting",
+    "defaultSpeakerId": "innkeeper",
+    "speakers": {
+        "innkeeper": "Innkeeper"
+    },
     "nodes": {
         "greeting": {
-            "speaker": "innkeeper",
-            "text": "Welcome, traveler. What brings you here?",
+            "text": "Welcome, traveler! Rest your feet by the hearth. What brings you to our town?",
             "choices": [
                 {
-                    "text": "I need a room.",
-                    "next": "rent-room"
+                    "id": "room",
+                    "text": "Do you have a room available?",
+                    "next": "room"
                 },
                 {
+                    "id": "rumors",
                     "text": "Have you heard any rumors?",
                     "next": "rumors"
                 },
                 {
-                    "text": "Goodbye.",
-                    "next": null
+                    "id": "leave",
+                    "text": "I should be going.",
+                    "next": "farewell"
                 }
             ]
         },
-        "rent-room": {
-            "speaker": "innkeeper",
-            "text": "A room costs ten gold.",
-            "choices": []
+        "room": {
+            "text": "A room is twelve gold, including a good meal. Would you like to stay?",
+            "choices": [
+                {
+                    "id": "stay",
+                    "text": "Rest for the night.",
+                    "next": "anything-else",
+                    "merchant": {
+                        "shopId": "town-inn",
+                        "mode": "rest"
+                    }
+                },
+                {
+                    "id": "supplies",
+                    "text": "Browse food and supplies.",
+                    "next": "anything-else",
+                    "merchant": {
+                        "shopId": "town-inn",
+                        "mode": "buy"
+                    }
+                },
+                {
+                    "id": "back",
+                    "text": "Maybe later.",
+                    "next": "greeting"
+                }
+            ]
         },
         "rumors": {
-            "speaker": "innkeeper",
-            "text": "Strange creatures have been seen near the old ruins.",
-            "choices": []
+            "text": "Some travelers have seen strange lights around the old ruins. The road has not been safe after nightfall.",
+            "choices": [
+                {
+                    "id": "investigate",
+                    "text": "I'll investigate the ruins.",
+                    "next": "investigate",
+                    "action": "innkeeper:investigate-ruins"
+                },
+                {
+                    "id": "back",
+                    "text": "Let me ask about something else.",
+                    "next": "greeting"
+                }
+            ]
+        },
+        "investigate": {
+            "text": "Be careful out there. Talk to the townsfolk before you leave.",
+            "next": "farewell"
+        },
+        "anything-else": {
+            "text": "Is there anything else you need?",
+            "choices": [
+                {
+                    "id": "back",
+                    "text": "Yes, I have another question.",
+                    "next": "greeting"
+                },
+                {
+                    "id": "supplies",
+                    "text": "Buy food and supplies.",
+                    "next": "anything-else",
+                    "merchant": {
+                        "shopId": "town-inn",
+                        "mode": "buy"
+                    }
+                },
+                {
+                    "id": "leave",
+                    "text": "No, thank you.",
+                    "next": "farewell"
+                }
+            ]
+        },
+        "farewell": {
+            "text": "Safe travels, friend.",
+            "next": null
         }
     }
 }

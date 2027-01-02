@@ -1231,6 +1231,37 @@
                             "value": false
                         }
                     ]
+                },
+                {
+                    "id": 64,
+                    "name": "talk-to-arms-dealer",
+                    "type": "Dialogue",
+                    "x": 48,
+                    "y": 96,
+                    "width": 16,
+                    "height": 16,
+                    "properties": [
+                        {
+                            "name": "dialogueId",
+                            "type": "string",
+                            "value": "arms"
+                        },
+                        {
+                            "name": "speakerId",
+                            "type": "string",
+                            "value": "arms"
+                        },
+                        {
+                            "name": "startNode",
+                            "type": "string",
+                            "value": "greeting"
+                        },
+                        {
+                            "name": "activation",
+                            "type": "string",
+                            "value": "interact"
+                        }
+                    ]
                 }
             ]
         },

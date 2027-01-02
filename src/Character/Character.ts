@@ -42,7 +42,7 @@ import {
 
 import type { Vector2 } from "../Graphics/SpriteTypes";
 import type { Combatant } from "../Combat/Combatant";
-
+import { GoldWallet } from "../Merchant/GoldWallet";
 
 export enum Faction {
     Player = "player",
@@ -55,6 +55,7 @@ export interface CharacterConfig {
     id: string;
     name: string;
     faction: Faction;
+	startingGold?: number;
 
     maxHealth: number;
     maxMana: number;
@@ -78,14 +79,13 @@ export interface CharacterConfig {
 
 
 export class Character implements Combatant {
-
     // =====================================================
     // Identity and combat properties
     // =====================================================
-
     public teamId: string;
     public name: string;
     public faction: string;
+	public readonly wallet: GoldWallet;
 
     public maxHealth: number;
     public maxMana: number;
@@ -145,6 +145,10 @@ export class Character implements Combatant {
         this._mana = config.maxMana;
         this.maxMana = config.maxMana;
 
+		this.wallet = new GoldWallet(
+			config.startingGold ?? 0
+		);
+
         this.stats = new Stats(
             config.startingClass.baseStats
         );
@@ -175,7 +179,6 @@ export class Character implements Combatant {
     // =====================================================
     // Identity getters
     // =====================================================
-
     public get id(): string {
         return this.config.id;
     }
@@ -184,11 +187,9 @@ export class Character implements Combatant {
         return this.currentClass;
     }
 
-
     // =====================================================
     // Health and mana getters
     // =====================================================
-
     public get health(): number {
         return this._health;
     }
@@ -208,7 +209,6 @@ export class Character implements Combatant {
     public get isAlive(): boolean {
         return this._health > 0;
     }
-
 
     // =====================================================
     // Movement getters
@@ -352,7 +352,6 @@ export class Character implements Combatant {
     // =====================================================
     // Stats
     // =====================================================
-
     public getStat(name: string): number {
         return this.stats.get(name as StatType);
     }
@@ -361,7 +360,6 @@ export class Character implements Combatant {
     // =====================================================
     // Character classes
     // =====================================================
-
     public levelUpToAdvancedClass(
         advancedClass: AdvancedClass
     ): void {
@@ -387,7 +385,6 @@ export class Character implements Combatant {
     // =====================================================
     // Equipment
     // =====================================================
-
     public equip(item: Equipment): void {
         this.equipment.equip(
             item,
@@ -409,7 +406,6 @@ export class Character implements Combatant {
     // =====================================================
     // Quests
     // =====================================================
-
     public acceptQuest(quest: Quest): void {
         this.questLog.addQuest(quest);
     }
@@ -465,13 +461,30 @@ export class Character implements Combatant {
     // =====================================================
     // Mana management
     // =====================================================
-
     public consumeMana(amount: number): void {
         this._mana = Math.max(
             0,
             this._mana - Math.max(0, amount)
         );
     }
+
+	public restoreMana(amount: number): number {
+		if (
+			!this.isAlive ||
+			!Number.isFinite(amount)
+		) {
+			return 0;
+		}
+
+		const restored = Math.min(
+			Math.max(0, this.maxMana - this._mana),
+			Math.max(0, amount)
+		);
+
+		this._mana += restored;
+
+		return restored;
+	}
 
 
     // =====================================================

@@ -1,0 +1,42 @@
+{
+    "id": "potionmaster",
+    "startNode": "greeting",
+    "defaultSpeakerId": "potionmaster",
+    "speakers": {
+        "potionmaster": "Potion Master"
+    },
+    "nodes": {
+        "greeting": {
+            "text": "Potions, antidotes, and useful supplies. What can I do for you?",
+            "choices": [
+                {
+                    "id": "buy",
+                    "text": "Show me your wares.",
+                    "next": "greeting",
+                    "merchant": {
+                        "shopId": "town-items",
+                        "mode": "buy"
+                    }
+                },
+                {
+                    "id": "sell",
+                    "text": "I have items to sell.",
+                    "next": "greeting",
+                    "merchant": {
+                        "shopId": "town-items",
+                        "mode": "sell"
+                    }
+                },
+                {
+                    "id": "leave",
+                    "text": "Goodbye.",
+                    "next": "farewell"
+                }
+            ]
+        },
+        "farewell": {
+            "text": "Safe travels.",
+            "next": null
+        }
+    }
+}

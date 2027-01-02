@@ -1,0 +1,42 @@
+{
+    "id": "blacksmith",
+    "startNode": "greeting",
+    "defaultSpeakerId": "blacksmith",
+    "speakers": {
+        "blacksmith": "Blacksmith"
+    },
+    "nodes": {
+        "greeting": {
+            "text": "Welcome to my forge! Need a new blade or some iron?",
+            "choices": [
+                {
+                    "id": "buy",
+                    "text": "Show me your wares.",
+                    "next": "greeting",
+                    "merchant": {
+                        "shopId": "town-blacksmith",
+                        "mode": "buy"
+                    }
+                },
+                {
+                    "id": "sell",
+                    "text": "I have items to sell.",
+                    "next": "greeting",
+                    "merchant": {
+                        "shopId": "town-blacksmith",
+                        "mode": "sell"
+                    }
+                },
+                {
+                    "id": "leave",
+                    "text": "Goodbye.",
+                    "next": "farewell"
+                }
+            ]
+        },
+        "farewell": {
+            "text": "Safe travels.",
+            "next": null
+        }
+    }
+}
